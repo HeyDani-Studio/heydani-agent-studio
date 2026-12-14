@@ -26,8 +26,8 @@ from . import storage as _storage_impl
 from . import security as _security_impl
 from . import timers as _timers_impl
 
-CORE_VERSION = "1.1.44"
-CORE_ENGINE_VERSION = "1.1.44-nodegraph"
+CORE_VERSION = "1.1.45"
+CORE_ENGINE_VERSION = "1.1.45-nodegraph"
 
 
 class _LiveCoreFacadeModule(_types.ModuleType):

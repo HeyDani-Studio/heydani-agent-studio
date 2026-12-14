@@ -30,6 +30,8 @@ class TestStandaloneServer(unittest.TestCase):
                 self.assertIn("btnMultiGroupNew", r_ui.text)
                 self.assertIn("edParentGroupBtn", r_ui.text)
                 self.assertIn("btnFoldMode", r_ui.text)
+                self.assertIn("btnMaxLoops", r_ui.text)
+                self.assertIn("openMaxLoopsPopover", r_ui.text)
                 self.assertNotIn("0 tok", r_ui.text.lower())
 
                 # 2. Health check
@@ -146,6 +148,16 @@ class TestStandaloneServer(unittest.TestCase):
                 rev = r_rev.json()["node"]
                 self.assertIsNone(_re.search(vn_re, str(rev.get("system_prompt") or ""), _re.I))
                 self.assertIn("VERDICT: APPROVED", str(rev.get("system_prompt") or ""))
+
+                # 8. Workflow max_loops persistence & clamping (0 = unlimited, 1..999)
+                for req_ml, exp_ml in ((0, 0), (5, 5), (9999, 999), (-2, 0)):
+                    r_ml = client.post(
+                        "/api/acp/workflows/update",
+                        json={"workflow_id": "wf_example_script_pipeline", "max_loops": req_ml},
+                    )
+                    self.assertEqual(r_ml.status_code, 200)
+                    st_ml = client.get("/api/acp/state?workflow_id=wf_example_script_pipeline").json()
+                    self.assertEqual(st_ml["workflow"]["max_loops"], exp_ml)
 
 
 if __name__ == "__main__":

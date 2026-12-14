@@ -35,8 +35,8 @@ from typing import Any
 from .i18n_bridge import CORE_SUPPORTED_LANGS, core_t, normalize_core_lang
 from .llm_fallback import FallbackValidationError, _validate_cooldown_sec
 
-CORE_VERSION = "1.1.44"
-CORE_ENGINE_VERSION = "1.1.44-nodegraph"
+CORE_VERSION = "1.1.45"
+CORE_ENGINE_VERSION = "1.1.45-nodegraph"
 
 VALID_GATE_MODES: tuple[str, ...] = ("inherit", "auto", "heydani", "human")
 

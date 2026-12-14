@@ -460,7 +460,7 @@
     <div class="brand">
       <span class="brand-dot"></span>
       <span>Hey Dani Agent Studio</span>
-      <span class="ver-pill" id="verPill">v1.1.44</span>
+      <span class="ver-pill" id="verPill">v1.1.45</span>
     </div>
     <div class="top-mid">
       <button type="button" class="glass-dd-btn" id="btnWfMenu" title="Switch workflow">
@@ -470,6 +470,10 @@
       <button type="button" class="btn btn-soft-accent" id="btnAddNode" title="Add a node to canvas">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         <span>Add Node</span>
+      </button>
+      <button type="button" class="btn" id="btnMaxLoops" title="QA / Review retry loop limit (0 = unlimited)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+        <span id="maxLoopsLabel">Loops: 3</span>
       </button>
     </div>
     <div class="top-right">
@@ -1063,6 +1067,90 @@
           onPick(gid);
         };
       });
+    }
+
+    function formatMaxLoopsLabel(rawVal) {
+      const n = Number(rawVal);
+      if (!Number.isFinite(n) || n <= 0) return "Loops: ∞";
+      return `Loops: ${Math.min(999, Math.floor(n))}`;
+    }
+
+    function updateMaxLoopsButton(wf) {
+      const btn = $("btnMaxLoops");
+      const lbl = $("maxLoopsLabel");
+      if (!btn || !lbl) return;
+      const cur = (wf && wf.max_loops !== undefined && wf.max_loops !== null) ? Number(wf.max_loops) : 3;
+      const safe = Number.isFinite(cur) && cur > 0 ? Math.min(999, Math.floor(cur)) : 0;
+      lbl.textContent = formatMaxLoopsLabel(safe);
+      btn.classList.toggle("btn-soft-accent", safe === 0);
+      btn.title = safe === 0
+        ? "QA / Review loop limit: Unlimited (0). Click to change."
+        : `QA / Review loop limit: ${safe} loop(s). Click to change.`;
+    }
+
+    function openMaxLoopsPopover(anchorEl) {
+      const wf = ui.state?.workflow || {};
+      const wid = ui.state?.active_workflow_id || wf.id || "";
+      const cur = (wf.max_loops !== undefined && wf.max_loops !== null) ? Number(wf.max_loops) : 3;
+      const safeCur = Number.isFinite(cur) && cur > 0 ? Math.min(999, Math.floor(cur)) : 0;
+      const presets = [
+        { val: 0, title: "Unlimited (∞)", desc: "Keep iterating QA -> Fix until APPROVED" },
+        { val: 1, title: "1 Loop", desc: "Single review & fix pass" },
+        { val: 3, title: "3 Loops", desc: "Balanced default for daily tasks" },
+        { val: 5, title: "5 Loops", desc: "Thorough multi-pass QA polish" },
+        { val: 10, title: "10 Loops", desc: "Extended autonomous iteration" }
+      ];
+
+      let html = `<div class="pop-list"><div class="pop-section">QA / Review Loop Limit</div>`;
+      for (const p of presets) {
+        const sel = safeCur === p.val;
+        html += `
+          <button type="button" class="pop-item ${sel ? "is-selected" : ""}" data-pick-loops="${p.val}">
+            <span class="pop-dot ${sel ? "ready" : ""}"></span>
+            <span class="pop-meta">
+              <span class="pop-title">${esc(p.title)}</span>
+              <span class="pop-desc">${esc(p.desc)}</span>
+            </span>
+          </button>`;
+      }
+      html += `</div>
+        <div class="pop-foot" style="display:flex;align-items:center;gap:6px;padding:8px;">
+          <input id="popMaxLoopsCustom" class="pop-search" type="number" min="0" max="999" step="1" value="${safeCur}" placeholder="0..999" style="width:96px;padding:6px 8px;" />
+          <button type="button" class="btn btn-accent" id="popMaxLoopsApply" style="flex:1;padding:6px 10px;">Apply</button>
+        </div>`;
+
+      const pop = openPopover(anchorEl, html, { width: 278 });
+      if (!pop) return;
+
+      const saveLoops = async (val) => {
+        const parsed = parseInt(String(val ?? "").trim(), 10);
+        const clamped = (!Number.isFinite(parsed) || parsed <= 0) ? 0 : Math.min(999, parsed);
+        closePopover();
+        const res = await api("/api/acp/workflows/update", "POST", { workflow_id: wid, max_loops: clamped });
+        if (res && res.ok !== false) {
+          if (ui.state?.workflow) ui.state.workflow.max_loops = clamped;
+          updateMaxLoopsButton(ui.state?.workflow);
+          toast(clamped === 0 ? "Max loops set to Unlimited (∞)" : `Max loops set to ${clamped}`);
+          await fetchStateOnce();
+        } else {
+          toast(res?.error || "Failed to update max loops");
+        }
+      };
+
+      pop.querySelectorAll("[data-pick-loops]").forEach((btn) => {
+        btn.onclick = () => saveLoops(btn.dataset.pickLoops);
+      });
+      const inp = pop.querySelector("#popMaxLoopsCustom");
+      const applyBtn = pop.querySelector("#popMaxLoopsApply");
+      if (applyBtn && inp) {
+        applyBtn.onclick = () => saveLoops(inp.value);
+        inp.onkeydown = (ev) => {
+          if (ev.key === "Enter") {
+            ev.preventDefault();
+            saveLoops(inp.value);
+          }
+        };
+      }
     }
 
     function getVisibleNodes(wf) {
@@ -2115,9 +2203,10 @@
       if (!st || !st.ok) return;
       ui.state = st;
       if (Number.isFinite(Number(st.seq))) ui.seq = Number(st.seq);
-      $("verPill").textContent = "v" + (st.core_version || "1.1.44");
+      $("verPill").textContent = "v" + (st.core_version || "1.1.45");
       const wf = st.workflow || {};
       $("tokPill").textContent = `ctx ${fmtTok(wf.live_context_tokens)} · tot ${fmtTok(wf.total_tokens)}`;
+      updateMaxLoopsButton(wf);
 
       const wfs = st.workflows || [];
       const curWf = wfs.find((w) => w.id === st.active_workflow_id) || wfs[0];
@@ -2259,6 +2348,7 @@
     // Topbar & Drawer bindings
     $("btnWfMenu").onclick = () => openWorkflowPopover($("btnWfMenu"));
     $("btnAddNode").onclick = () => openAddNodePopover($("btnAddNode"));
+    $("btnMaxLoops").onclick = () => openMaxLoopsPopover($("btnMaxLoops"));
     $("btnFoldMode").onclick = () => {
       ui.foldGroups = !ui.foldGroups;
       if (!ui.foldGroups) ui.activeGroupId = "";
@@ -2298,7 +2388,10 @@
       ev.preventDefault();
       const task = $("taskInput").value.trim() || "Run workflow";
       const wid = ui.state?.active_workflow_id || "";
-      const res = await api("/api/acp/run", "POST", { task, workflow_id: wid, force_dispatch: true });
+      const wfLoops = ui.state?.workflow?.max_loops;
+      const runPayload = { task, workflow_id: wid, force_dispatch: true };
+      if (wfLoops !== undefined && wfLoops !== null) runPayload.max_loops = Number(wfLoops);
+      const res = await api("/api/acp/run", "POST", runPayload);
       toast(res.ok ? `Started ${res.run_id || "run"}` : (res.error || "Run failed"));
       if (res.ok) $("taskInput").value = "";
       await fetchStateOnce();
