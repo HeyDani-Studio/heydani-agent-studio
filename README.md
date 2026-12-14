@@ -1,6 +1,12 @@
 # Hey Dani Agent Studio
 
-**Local-first, visual multi-agent DAG orchestrator for AI coding CLIs, native LLM APIs, deterministic scripts, and MCP servers.**
+[![CI Tests](https://github.com/HeyDani-Studio/heydani-agent-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/HeyDani-Studio/heydani-agent-studio/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/HeyDani-Studio/heydani-agent-studio?color=fdba74)](https://github.com/HeyDani-Studio/heydani-agent-studio/releases)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-34d399)](./pyproject.toml)
+[![MCP 18 Tools](https://img.shields.io/badge/MCP-18%20tools%20(stdio%20%2B%20HTTP)-60a5fa)](#3-connect-claude-code-claude-desktop-or-cursor-built-in-mcp-server)
+[![License: Fair-Code](https://img.shields.io/badge/license-Fair--Code-c97028)](./LICENSE.md)
+
+**Local-first, visual multi-agent DAG orchestrator for AI coding CLIs, native LLM APIs, deterministic scripts, and two-way MCP.**
 
 Run `Claude Code`, `Codex`, `Gemini CLI`, `OpenCode`, `Antigravity ACP`, `Ollama`, `LM Studio`, and deterministic Python/shell scripts side-by-side in a visual node graph — with automatic QA review loops, smart model escalation, zero-token pre-flight gates, and automatic context compaction on QA pass.
 
@@ -55,11 +61,13 @@ Run `Claude Code`, `Codex`, `Gemini CLI`, `OpenCode`, `Antigravity ACP`, `Ollama
 
 ## Quick Start
 
-### 1. Install Dependencies
+### 1. Clone & Install Dependencies
 
 Requires **Python 3.10+**.
 
 ```bash
+git clone https://github.com/HeyDani-Studio/heydani-agent-studio.git
+cd heydani-agent-studio
 pip install -r requirements.txt
 ```
 

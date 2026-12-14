@@ -31,7 +31,9 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://heydani.me"
-Documentation = "https://heydani.me"
+Repository = "https://github.com/HeyDani-Studio/heydani-agent-studio"
+Issues = "https://github.com/HeyDani-Studio/heydani-agent-studio/issues"
+Documentation = "https://github.com/HeyDani-Studio/heydani-agent-studio#readme"
 
 [project.scripts]
 heydani-agent-studio = "agent_studio.__main__:main"
