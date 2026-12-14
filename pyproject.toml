@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "heydani-agent-studio"
+version = "1.1.44"
+description = "Local-first visual multi-agent DAG orchestrator for AI coding CLIs, LLMs, deterministic scripts, and MCP servers."
+readme = "README.md"
+license = { file = "LICENSE.md" }
+requires-python = ">=3.10"
+authors = [
+  { name = "Hey Dani", email = "dev@heydani.me" }
+]
+keywords = ["ai-agents", "workflow", "dag", "mcp", "acp", "orchestrator", "llm", "agent-studio"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Software Development :: Libraries :: Application Frameworks",
+]
+dependencies = [
+  "fastapi>=0.110.0",
+  "uvicorn>=0.27.0",
+  "psutil>=5.9.0",
+]
+
+[project.urls]
+Homepage = "https://heydani.me"
+Documentation = "https://heydani.me"
+
+[project.scripts]
+heydani-agent-studio = "agent_studio.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["heydani_core*", "agent_studio*"]

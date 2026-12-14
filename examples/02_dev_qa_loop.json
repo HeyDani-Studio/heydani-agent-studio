@@ -1,0 +1,117 @@
+{
+  "id": "wf_example_dev_qa_loop",
+  "name": "Example 02 · Multi-Agent Dev + QA Loop",
+  "cwd": ".",
+  "auto_approve": false,
+  "auto_escalate": true,
+  "internal_protocol": "compact_json",
+  "idle_reap_sec": 180,
+  "max_loops": 3,
+  "nodes": [
+    {
+      "id": "n_trigger",
+      "type": "trigger",
+      "title": "00 · Feature Request",
+      "x": 72,
+      "y": 220,
+      "enabled": true,
+      "system_prompt": "Route incoming feature or bugfix requests to the Engineering Lead."
+    },
+    {
+      "id": "n_lead",
+      "type": "lead",
+      "title": "01 · Engineering Lead",
+      "x": 462,
+      "y": 220,
+      "enabled": true,
+      "branch_tag": "ENG-LEAD",
+      "system_prompt": "Break down the task into a clear implementation contract and route to Dev."
+    },
+    {
+      "id": "n_dev",
+      "type": "agent",
+      "title": "02 · Developer Agent",
+      "x": 852,
+      "y": 140,
+      "enabled": true,
+      "group_id": "n_lead",
+      "branch_tag": "DEV",
+      "system_prompt": "Implement the requested changes cleanly with unit tests and return a concise compact JSON handoff."
+    },
+    {
+      "id": "n_qa",
+      "type": "review",
+      "title": "03 · QA Reviewer (Auto-Flush on Pass)",
+      "x": 1242,
+      "y": 140,
+      "enabled": true,
+      "group_id": "n_lead",
+      "branch_tag": "QA",
+      "system_prompt": "Audit code changes, run tests, and emit compact JSON with verdict APPROVED or NEEDS_FIX. When APPROVED, the engine automatically compresses rolling_context and flushes ctx=0."
+    },
+    {
+      "id": "n_gate",
+      "type": "gate",
+      "title": "04 · Human Release Gate",
+      "x": 1632,
+      "y": 220,
+      "enabled": true,
+      "branch_tag": "GATE",
+      "system_prompt": "Pause for human approval before final output."
+    },
+    {
+      "id": "n_out",
+      "type": "output",
+      "title": "05 · Final Delivery Summary",
+      "x": 2022,
+      "y": 220,
+      "enabled": true,
+      "branch_tag": "OUTPUT",
+      "system_prompt": "Summarize completed changes, test results, and release readiness."
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_t_lead",
+      "from_node": "n_trigger",
+      "from_port": "out",
+      "to_node": "n_lead",
+      "to_port": "in"
+    },
+    {
+      "id": "e_lead_dev",
+      "from_node": "n_lead",
+      "from_port": "out",
+      "to_node": "n_dev",
+      "to_port": "in"
+    },
+    {
+      "id": "e_dev_qa",
+      "from_node": "n_dev",
+      "from_port": "out",
+      "to_node": "n_qa",
+      "to_port": "in"
+    },
+    {
+      "id": "e_qa_reject",
+      "from_node": "n_qa",
+      "from_port": "reject",
+      "to_node": "n_dev",
+      "to_port": "in"
+    },
+    {
+      "id": "e_qa_approve",
+      "from_node": "n_qa",
+      "from_port": "approved",
+      "to_node": "n_gate",
+      "to_port": "in"
+    },
+    {
+      "id": "e_gate_out",
+      "from_node": "n_gate",
+      "from_port": "out",
+      "to_node": "n_out",
+      "to_port": "in"
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "id": "wf_example_script_pipeline",
+  "name": "Example 01 · Pure Script Pipeline",
+  "cwd": ".",
+  "auto_approve": true,
+  "internal_protocol": "compact_json",
+  "idle_reap_sec": 180,
+  "nodes": [
+    {
+      "id": "node_trigger",
+      "type": "trigger",
+      "title": "00 · Task Trigger",
+      "x": 80,
+      "y": 200,
+      "enabled": true,
+      "tool_id": "script",
+      "script_command": "python -c \"print('dispatch')\"",
+      "system_prompt": "Entry trigger that forwards the incoming task payload directly downstream."
+    },
+    {
+      "id": "node_collect_env",
+      "type": "agent",
+      "title": "01 · Script · System Info",
+      "x": 460,
+      "y": 140,
+      "enabled": true,
+      "tool_id": "script",
+      "branch_tag": "SCRIPT",
+      "script_command": "python -c \"import json, platform, sys; print(json.dumps({'status':'ok','python':sys.version.split()[0],'os':platform.system(),'machine':platform.machine()}))\"",
+      "system_prompt": "Deterministic Python system info collector (0 tokens)."
+    },
+    {
+      "id": "node_check_json",
+      "type": "agent",
+      "title": "02 · Script · Verify Output",
+      "x": 860,
+      "y": 140,
+      "enabled": true,
+      "tool_id": "script",
+      "branch_tag": "VERIFY",
+      "script_command": "python -c \"import json; print(json.dumps({'verdict':'APPROVED','checks':['python_ok','zero_token_script_ok']}))\"",
+      "system_prompt": "Deterministic Python verification check (0 tokens)."
+    },
+    {
+      "id": "node_output",
+      "type": "output",
+      "title": "03 · Final Summary Output",
+      "x": 1260,
+      "y": 200,
+      "enabled": true,
+      "branch_tag": "OUTPUT",
+      "system_prompt": "Aggregate upstream deterministic script results cleanly."
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_trig_collect",
+      "from_node": "node_trigger",
+      "from_port": "out",
+      "to_node": "node_collect_env",
+      "to_port": "in"
+    },
+    {
+      "id": "e_collect_verify",
+      "from_node": "node_collect_env",
+      "from_port": "out",
+      "to_node": "node_check_json",
+      "to_port": "in"
+    },
+    {
+      "id": "e_verify_output",
+      "from_node": "node_check_json",
+      "from_port": "out",
+      "to_node": "node_output",
+      "to_port": "in"
+    }
+  ]
+}

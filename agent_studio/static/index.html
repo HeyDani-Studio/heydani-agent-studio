@@ -1,0 +1,2321 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hey Dani Agent Studio</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b080a;
+      --surface: #181316;
+      --surface-hi: #231c20;
+      --bg-dots: rgba(250, 245, 242, 0.08);
+      --glass-top: rgba(42, 33, 38, 0.88);
+      --glass-bot: rgba(17, 13, 16, 0.94);
+      --pop-bg: rgba(24, 19, 22, 0.96);
+      --pop-hover: rgba(253, 186, 116, 0.13);
+      --glass-border: rgba(250, 245, 242, 0.11);
+      --glass-border-hi: rgba(253, 186, 116, 0.48);
+      --text: #faf5f2;
+      --muted: #9e9097;
+      --accent: #fdba74;
+      --accent-soft: rgba(253, 186, 116, 0.14);
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.13);
+      --err: #fb7185;
+      --err-soft: rgba(251, 113, 133, 0.14);
+      --blue: #60a5fa;
+      --blue-soft: rgba(96, 165, 250, 0.13);
+      --shadow: 0 14px 40px rgba(0, 0, 0, 0.56);
+      --pop-shadow: 0 20px 56px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(250, 245, 242, 0.06);
+      --radius: 16px;
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, Inter, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f6f2ed;
+      --surface: #ffffff;
+      --surface-hi: #f2ebe4;
+      --bg-dots: rgba(28, 22, 26, 0.11);
+      --glass-top: rgba(255, 253, 250, 0.93);
+      --glass-bot: rgba(245, 239, 233, 0.96);
+      --pop-bg: rgba(255, 253, 250, 0.98);
+      --pop-hover: rgba(201, 112, 40, 0.11);
+      --glass-border: rgba(28, 22, 26, 0.12);
+      --glass-border-hi: rgba(201, 112, 40, 0.52);
+      --text: #1c161a;
+      --muted: #6e6067;
+      --accent: #c97028;
+      --accent-soft: rgba(201, 112, 40, 0.12);
+      --ok: #059669;
+      --ok-soft: rgba(5, 150, 105, 0.12);
+      --err: #e11d48;
+      --err-soft: rgba(225, 29, 72, 0.11);
+      --blue: #2563eb;
+      --blue-soft: rgba(37, 99, 235, 0.11);
+      --shadow: 0 12px 32px rgba(28, 22, 26, 0.12);
+      --pop-shadow: 0 18px 46px rgba(28, 22, 26, 0.18), 0 0 0 1px rgba(28, 22, 26, 0.06);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--text); font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(158, 144, 151, 0.28); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(253, 186, 116, 0.45); }
+
+    .ambient-glow {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background:
+        radial-gradient(560px 340px at 18% 0%, rgba(201, 112, 40, 0.12), transparent 70%),
+        radial-gradient(500px 340px at 84% 100%, rgba(238, 151, 176, 0.10), transparent 70%);
+    }
+    .glass {
+      background: linear-gradient(165deg, var(--glass-top), var(--glass-bot));
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: var(--shadow);
+    }
+
+    /* Top Header */
+    .topbar {
+      position: fixed; top: 12px; left: 14px; right: 14px; height: 52px;
+      border-radius: 999px; display: flex; align-items: center; justify-content: space-between;
+      padding: 0 14px; z-index: 40; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 14px; letter-spacing: 0.2px; white-space: nowrap; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 999px; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+    .ver-pill { font-size: 11px; color: var(--muted); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--glass-border); font-family: var(--mono); }
+    .top-mid, .top-right { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    input, textarea, button { font-family: inherit; color: var(--text); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 12px;
+      border-radius: 999px; border: 1px solid var(--glass-border);
+      background: rgba(128, 128, 128, 0.11); font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: border-color .15s, background .15s, transform .1s, color .15s; white-space: nowrap;
+    }
+    .btn:hover { border-color: var(--glass-border-hi); background: var(--accent-soft); }
+    .btn:active { transform: scale(0.97); }
+    .btn-accent { background: var(--accent); color: #161012; border-color: transparent; }
+    .btn-accent:hover { background: var(--accent); color: #161012; filter: brightness(1.06); }
+    .btn-soft-accent { background: var(--accent-soft); color: var(--accent); border-color: rgba(253, 186, 116, 0.35); }
+    .btn-soft-accent:hover { background: rgba(253, 186, 116, 0.22); border-color: var(--accent); }
+    .btn-danger { background: var(--err-soft); color: var(--err); border-color: rgba(251, 113, 133, 0.38); }
+    .btn-danger:hover { background: rgba(251, 113, 133, 0.22); border-color: var(--err); }
+    .btn-ok { background: var(--ok-soft); color: var(--ok); border-color: rgba(52, 211, 153, 0.38); }
+    .btn-ok:hover { background: rgba(52, 211, 153, 0.22); border-color: var(--ok); }
+
+    .glass-dd-btn {
+      display: inline-flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--glass-border);
+      background: rgba(128, 128, 128, 0.12); font-size: 12.5px; font-weight: 600;
+      cursor: pointer; transition: border-color .15s, background .15s; max-width: 285px;
+    }
+    .glass-dd-btn:hover, .glass-dd-btn.is-open { border-color: var(--glass-border-hi); background: var(--accent-soft); }
+    .glass-dd-btn .dd-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .glass-dd-btn .chev { opacity: 0.65; flex-shrink: 0; transition: transform .16s ease; }
+    .glass-dd-btn.is-open .chev { transform: rotate(180deg); opacity: 1; }
+
+    /* Unified Liquid Glass Floating Popover */
+    .glass-popover {
+      position: fixed; z-index: 120; min-width: 230px; max-width: min(360px, calc(100vw - 24px));
+      max-height: min(460px, calc(100vh - 96px));
+      border-radius: 16px; background: var(--pop-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(28px) saturate(145%);
+      -webkit-backdrop-filter: blur(28px) saturate(145%);
+      box-shadow: var(--pop-shadow);
+      display: flex; flex-direction: column; overflow: hidden;
+      animation: popIn .15s cubic-bezier(.22, 1, .36, 1);
+    }
+    .glass-popover[hidden] { display: none !important; }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .pop-search-wrap { padding: 8px 8px 6px; border-bottom: 1px solid var(--glass-border); }
+    .pop-search {
+      width: 100%; border-radius: 10px; border: 1px solid var(--glass-border);
+      background: rgba(128, 128, 128, 0.10); padding: 7px 10px; font-size: 12px; outline: none;
+    }
+    .pop-search:focus { border-color: var(--accent); }
+    .pop-list { overflow-y: auto; padding: 6px; display: flex; flex-direction: column; gap: 2px; }
+    .pop-section {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase;
+      color: var(--muted); padding: 7px 10px 4px;
+    }
+    .pop-item {
+      display: flex; align-items: center; gap: 10px; width: 100%;
+      padding: 8px 10px; border-radius: 11px; border: 1px solid transparent;
+      background: transparent; color: var(--text); text-align: left; cursor: pointer;
+      transition: background .12s ease, border-color .12s ease;
+    }
+    .pop-item:hover:not(:disabled) { background: var(--pop-hover); border-color: rgba(253, 186, 116, 0.22); }
+    .pop-item.is-selected { background: var(--accent-soft); border-color: rgba(253, 186, 116, 0.35); }
+    .pop-item:disabled { opacity: 0.4; cursor: not-allowed; }
+    .pop-ic {
+      width: 28px; height: 28px; border-radius: 9px; flex-shrink: 0;
+      display: grid; place-items: center; border: 1px solid var(--glass-border);
+      background: rgba(128, 128, 128, 0.10); color: var(--muted);
+    }
+    .pop-ic.ok { background: var(--ok-soft); border-color: rgba(52, 211, 153, 0.32); color: var(--ok); }
+    .pop-ic.accent { background: var(--accent-soft); border-color: rgba(253, 186, 116, 0.32); color: var(--accent); }
+    .pop-ic.err { background: var(--err-soft); border-color: rgba(251, 113, 133, 0.32); color: var(--err); }
+    .pop-ic.blue { background: var(--blue-soft); border-color: rgba(96, 165, 250, 0.32); color: var(--blue); }
+    .pop-meta { display: flex; flex-direction: column; min-width: 0; flex: 1; gap: 1px; }
+    .pop-title-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .pop-title { font-size: 12.4px; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pop-desc { font-size: 10.8px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pop-badge {
+      font-size: 9.5px; font-weight: 700; font-family: var(--mono); padding: 2px 6px;
+      border-radius: 999px; flex-shrink: 0; border: 1px solid var(--glass-border); color: var(--muted);
+    }
+    .pop-badge.ok { color: var(--ok); background: var(--ok-soft); border-color: rgba(52, 211, 153, 0.34); }
+    .pop-badge.accent { color: var(--accent); background: var(--accent-soft); border-color: rgba(253, 186, 116, 0.34); }
+    .pop-badge.blue { color: var(--blue); background: var(--blue-soft); border-color: rgba(96, 165, 250, 0.34); }
+    .pop-dot { width: 7px; height: 7px; border-radius: 999px; flex-shrink: 0; background: var(--muted); }
+    .pop-dot.ready { background: var(--ok); box-shadow: 0 0 8px rgba(52, 211, 153, 0.65); }
+    .pop-dot.inst { background: var(--accent); }
+    .pop-foot {
+      padding: 6px; border-top: 1px solid var(--glass-border); background: rgba(128, 128, 128, 0.04);
+    }
+    .pop-wf-row {
+      display: flex; align-items: center; gap: 4px; border-radius: 11px;
+      border: 1px solid transparent; padding: 2px 4px 2px 2px;
+      transition: background .12s ease, border-color .12s ease;
+    }
+    .pop-wf-row:hover { background: var(--pop-hover); border-color: rgba(253, 186, 116, 0.22); }
+    .pop-wf-row.is-selected { background: var(--accent-soft); border-color: rgba(253, 186, 116, 0.35); }
+    .pop-wf-row .pop-item { flex: 1; min-width: 0; border: 0; padding: 6px 8px; }
+    .pop-wf-row .pop-item:hover { background: transparent; border-color: transparent; }
+    .pop-act-btn {
+      width: 26px; height: 26px; border-radius: 8px; border: 1px solid transparent;
+      background: transparent; color: var(--muted); display: grid; place-items: center;
+      cursor: pointer; flex-shrink: 0; transition: background .12s, color .12s, border-color .12s;
+    }
+    .pop-act-btn:hover:not(:disabled) { background: rgba(128, 128, 128, 0.16); color: var(--text); border-color: var(--glass-border); }
+    .pop-act-btn.danger:hover:not(:disabled) { background: var(--err-soft); color: var(--err); border-color: rgba(251, 113, 133, 0.38); }
+    .pop-act-btn:disabled { opacity: 0.28; cursor: not-allowed; }
+
+    /* Canvas Viewport */
+    .viewport {
+      position: fixed; inset: 0; z-index: 1; overflow: hidden; cursor: grab;
+      background-image: radial-gradient(var(--bg-dots) 1.2px, transparent 1.2px);
+      background-size: 26px 26px;
+    }
+    .viewport.panning { cursor: grabbing; }
+    .world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+    svg.edges-layer { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
+    .edge-path { fill: none; stroke: rgba(158, 144, 151, 0.45); stroke-width: 2.2; pointer-events: stroke; cursor: pointer; transition: stroke .14s, stroke-width .14s; }
+    .edge-path:hover { stroke: var(--err); stroke-width: 3.4; }
+    .edge-path.is-active { stroke: var(--accent); stroke-width: 2.8; stroke-dasharray: 7 5; animation: dash 1s linear infinite; }
+    .edge-path.is-reject { stroke: rgba(251, 113, 133, 0.68); stroke-dasharray: 5 4; }
+    @keyframes dash { to { stroke-dashoffset: -24; } }
+
+    /* Node Card */
+    .node-card {
+      position: absolute; width: 286px; border-radius: 16px; padding: 12px 13px 11px 15px;
+      cursor: move; user-select: none; transition: border-color .16s, box-shadow .16s;
+      overflow: visible;
+    }
+    .node-card::before {
+      content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px;
+      border-radius: 0 4px 4px 0; background: var(--accent); opacity: 0.72;
+    }
+    .node-card.accent-ok::before { background: var(--ok); }
+    .node-card.accent-err::before { background: var(--err); }
+    .node-card.accent-blue::before { background: var(--blue); }
+    .node-card:hover { border-color: var(--glass-border-hi); }
+    .node-card.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow); }
+    .node-card.multi-selected { border-color: var(--blue); box-shadow: 0 0 0 2.5px var(--blue-soft), var(--shadow); }
+    .node-card.is-running { border-color: var(--accent); box-shadow: 0 0 24px rgba(253, 186, 116, 0.26), var(--shadow); }
+    .node-card.is-error { border-color: var(--err); }
+    .node-card.is-disabled { opacity: 0.48; }
+    .node-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .node-title-wrap { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .node-ic { color: var(--muted); flex-shrink: 0; display: grid; place-items: center; }
+    .node-title { font-weight: 700; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .status-pill {
+      font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+      border: 1px solid var(--glass-border); color: var(--muted); white-space: nowrap;
+    }
+    .status-pill.running { color: var(--accent); border-color: var(--glass-border-hi); background: var(--accent-soft); }
+    .status-pill.done { color: var(--ok); border-color: rgba(52, 211, 153, 0.36); background: var(--ok-soft); }
+    .status-pill.error { color: var(--err); border-color: rgba(251, 113, 133, 0.4); background: var(--err-soft); }
+    .status-pill.blue { color: var(--blue); border-color: rgba(96, 165, 250, 0.36); background: var(--blue-soft); }
+    .node-meta { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
+    .tag {
+      font-size: 10px; font-family: var(--mono); padding: 2px 7px; border-radius: 6px;
+      background: rgba(128, 128, 128, 0.14); color: var(--muted);
+    }
+    .tag.type-tag { color: var(--accent); background: var(--accent-soft); text-transform: uppercase; font-weight: 700; }
+    .tag.ok-tag { color: var(--ok); background: var(--ok-soft); font-weight: 700; }
+    .tag.blue-tag { color: var(--blue); background: var(--blue-soft); font-weight: 700; }
+
+    .node-pickers { display: grid; grid-template-columns: 1fr 1.25fr; gap: 6px; margin-bottom: 8px; }
+    .mini-dd {
+      display: flex; align-items: center; justify-content: space-between; gap: 5px; width: 100%;
+      background: rgba(128, 128, 128, 0.13); border: 1px solid var(--glass-border);
+      border-radius: 9px; padding: 5px 7px; font-size: 11px; font-weight: 600; color: var(--text);
+      cursor: pointer; transition: border-color .13s, background .13s; min-width: 0;
+    }
+    .mini-dd:hover, .mini-dd.is-open { border-color: var(--glass-border-hi); background: var(--accent-soft); }
+    .mini-dd-txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 5px; min-width: 0; }
+    .det-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 5px 9px; border-radius: 9px; margin-bottom: 8px;
+      background: var(--ok-soft); border: 1px solid rgba(52, 211, 153, 0.26);
+      font-size: 11px; font-family: var(--mono); color: var(--ok); font-weight: 600;
+    }
+    .det-strip.blue { background: var(--blue-soft); border-color: rgba(96, 165, 250, 0.26); color: var(--blue); }
+    .det-strip.accent { background: var(--accent-soft); border-color: rgba(253, 186, 116, 0.28); color: var(--accent); }
+
+    .node-preview {
+      font-size: 11.4px; color: var(--muted); line-height: 1.42;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      min-height: 30px; margin-bottom: 8px;
+    }
+    .node-preview.mono { font-family: var(--mono); font-size: 10.8px; color: var(--text); opacity: 0.8; }
+    .group-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      font-size: 11px; padding: 6px 9px; border-radius: 10px;
+      background: rgba(253, 186, 116, 0.09); border: 1px solid var(--glass-border); margin-bottom: 8px;
+      cursor: pointer; transition: border-color .14s, background .14s;
+    }
+    .group-strip:hover { border-color: var(--glass-border-hi); background: var(--accent-soft); }
+    .group-open-cue { font-size: 10.5px; color: var(--accent); font-weight: 700; margin-left: 4px; }
+    .group-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--muted); display: inline-block; margin-right: 5px; }
+    .group-dot.run { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+    .group-dot.err { background: var(--err); }
+    .node-foot { display: flex; align-items: center; justify-content: space-between; font-size: 10.8px; color: var(--muted); font-family: var(--mono); }
+    .port {
+      position: absolute; top: 50%; width: 13px; height: 13px; border-radius: 999px;
+      background: var(--bg); border: 2px solid var(--muted); transform: translateY(-50%); cursor: crosshair;
+      transition: transform .12s, border-color .12s, background .12s;
+    }
+    .port.in { left: -7px; }
+    .port.out { right: -7px; }
+    .port:hover, .port.wiring { border-color: var(--accent); background: var(--accent); transform: translateY(-50%) scale(1.18); }
+
+    /* Inspector Drawer */
+    .drawer {
+      position: fixed; top: 76px; right: 14px; bottom: 92px; width: 382px; max-width: calc(100vw - 28px);
+      border-radius: 18px; z-index: 35; display: flex; flex-direction: column; overflow: hidden;
+      transition: transform .2s ease, opacity .2s ease;
+    }
+    .drawer.hidden { transform: translateX(405px); opacity: 0; pointer-events: none; }
+    .drawer-tabs { display: flex; border-bottom: 1px solid var(--glass-border); padding: 0 10px; gap: 4px; }
+    .dtab {
+      flex: 1; background: none; border: 0; padding: 11px 6px; font-size: 12px; font-weight: 600;
+      color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; transition: color .14s;
+    }
+    .dtab:hover { color: var(--text); }
+    .dtab.active { color: var(--text); border-bottom-color: var(--accent); }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 11px; }
+
+    .mode-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 11px; border-radius: 12px; font-size: 11.5px; font-weight: 700;
+      background: var(--ok-soft); border: 1px solid rgba(52, 211, 153, 0.32); color: var(--ok);
+    }
+    .mode-banner.blue { background: var(--blue-soft); border-color: rgba(96, 165, 250, 0.32); color: var(--blue); }
+    .mode-banner.accent { background: var(--accent-soft); border-color: rgba(253, 186, 116, 0.34); color: var(--accent); }
+    .mode-banner span.sub { font-family: var(--mono); font-size: 10.5px; opacity: 0.9; font-weight: 600; }
+
+    .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    .field input, .field textarea {
+      width: 100%; background: rgba(128, 128, 128, 0.10); border: 1px solid var(--glass-border);
+      border-radius: 11px; padding: 8px 10px; font-size: 12.5px; outline: none;
+      transition: border-color .14s, background .14s;
+    }
+    .field textarea { min-height: 92px; resize: vertical; font-family: var(--mono); font-size: 11.5px; line-height: 1.45; }
+    .field input:focus, .field textarea:focus { border-color: var(--accent); background: rgba(128, 128, 128, 0.14); }
+    .field-dd {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: rgba(128, 128, 128, 0.10); border: 1px solid var(--glass-border);
+      border-radius: 11px; padding: 8px 10px; font-size: 12.2px; font-weight: 600;
+      cursor: pointer; transition: border-color .14s, background .14s; text-align: left;
+    }
+    .field-dd:hover, .field-dd.is-open { border-color: var(--glass-border-hi); background: var(--accent-soft); }
+    .field-dd-val { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Segmented Pill & Preset Chips */
+    .seg-group {
+      display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px;
+      padding: 4px; border-radius: 12px; background: rgba(128, 128, 128, 0.10);
+      border: 1px solid var(--glass-border);
+    }
+    .seg-btn {
+      padding: 7px 8px; border-radius: 9px; border: 1px solid transparent; background: transparent;
+      color: var(--muted); font-size: 11.5px; font-weight: 600; cursor: pointer;
+      transition: background .14s, color .14s, border-color .14s;
+    }
+    .seg-btn:hover { color: var(--text); }
+    .seg-btn.active { background: var(--accent-soft); color: var(--accent); border-color: rgba(253, 186, 116, 0.36); }
+    .seg-btn.active.ok { background: var(--ok-soft); color: var(--ok); border-color: rgba(52, 211, 153, 0.36); }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip {
+      padding: 4px 9px; border-radius: 999px; border: 1px solid var(--glass-border);
+      background: rgba(128, 128, 128, 0.10); color: var(--muted); font-size: 11px;
+      font-family: var(--mono); font-weight: 600; cursor: pointer; transition: all .13s;
+    }
+    .chip:hover, .chip.active { background: var(--ok-soft); color: var(--ok); border-color: rgba(52, 211, 153, 0.42); }
+
+    /* Switch Row */
+    .switch-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 11px; border-radius: 12px; border: 1px solid var(--glass-border);
+      background: rgba(128, 128, 128, 0.06); cursor: pointer;
+    }
+    .switch-meta { display: flex; flex-direction: column; gap: 2px; }
+    .switch-title { font-size: 12px; font-weight: 600; color: var(--text); }
+    .switch-sub { font-size: 10.8px; color: var(--muted); }
+    .toggle-pill {
+      position: relative; width: 38px; height: 22px; border-radius: 999px; flex-shrink: 0;
+      background: rgba(128, 128, 128, 0.28); border: 1px solid var(--glass-border);
+      transition: background .16s, border-color .16s;
+    }
+    .toggle-pill::after {
+      content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px;
+      border-radius: 999px; background: var(--text); transition: transform .16s ease;
+    }
+    .toggle-pill.on { background: var(--ok); border-color: var(--ok); }
+    .toggle-pill.on::after { transform: translateX(16px); background: #0c1411; }
+
+    .spec-preview {
+      padding: 8px 10px; border-radius: 10px; border: 1px dashed rgba(52, 211, 153, 0.4);
+      background: rgba(52, 211, 153, 0.07); font-family: var(--mono); font-size: 11.5px;
+      color: var(--ok); word-break: break-all;
+    }
+
+    .msg-item {
+      padding: 9px 11px; border-radius: 12px; border: 1px solid var(--glass-border);
+      background: rgba(128, 128, 128, 0.08); font-size: 12px; line-height: 1.45; white-space: pre-wrap; word-break: break-word;
+    }
+    .msg-role { font-size: 10.5px; font-weight: 700; color: var(--accent); margin-bottom: 4px; text-transform: uppercase; }
+    .log-row { font-size: 11.5px; padding: 8px 10px; border-radius: 11px; border: 1px solid var(--glass-border); background: rgba(128, 128, 128, 0.06); }
+    .log-row b { color: var(--accent); }
+
+    /* Bottom Run Capsule */
+    .bottom-dock {
+      position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%);
+      width: min(760px, calc(100vw - 28px)); border-radius: 999px;
+      padding: 8px 10px 8px 18px; display: flex; align-items: center; gap: 10px; z-index: 40;
+    }
+    .bottom-dock input { flex: 1; background: transparent; border: 0; outline: none; font-size: 13.5px; }
+    .zoom-pill {
+      position: fixed; left: 16px; bottom: 20px; border-radius: 999px; padding: 5px 10px;
+      display: flex; align-items: center; gap: 6px; z-index: 30; font-size: 12px; font-family: var(--mono);
+    }
+    .gate-banner {
+      position: fixed; top: 74px; left: 50%; transform: translateX(-50%);
+      border-radius: 14px; padding: 10px 14px; z-index: 45; display: flex; align-items: center; gap: 10px;
+      border-color: var(--glass-border-hi);
+    }
+    .gate-banner.hidden, .float-bar.hidden { display: none; }
+    .breadcrumb-bar {
+      position: fixed; top: 76px; left: 16px; z-index: 36;
+      border-radius: 999px; padding: 6px 10px; display: flex; align-items: center; gap: 6px;
+      max-width: calc(100vw - 440px); overflow-x: auto;
+    }
+    .crumb-btn {
+      background: none; border: 0; padding: 3px 8px; border-radius: 999px; font-size: 12px;
+      font-weight: 600; color: var(--muted); cursor: pointer; white-space: nowrap;
+      transition: background .13s, color .13s;
+    }
+    .crumb-btn:hover { background: var(--accent-soft); color: var(--text); }
+    .crumb-btn.active { color: var(--accent); background: var(--accent-soft); }
+    .crumb-sep { color: var(--muted); opacity: 0.55; font-size: 11px; }
+    .multi-bar {
+      position: fixed; top: 76px; left: 50%; transform: translateX(-50%); z-index: 44;
+      border-radius: 999px; padding: 6px 10px 6px 14px; display: flex; align-items: center; gap: 8px;
+      border-color: rgba(96, 165, 250, 0.42);
+    }
+    .marquee-box {
+      position: fixed; z-index: 50; pointer-events: none;
+      border: 1.5px solid var(--accent); background: rgba(253, 186, 116, 0.12);
+      border-radius: 8px;
+    }
+    .marquee-box.hidden { display: none; }
+    .toast {
+      position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%);
+      padding: 8px 16px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      z-index: 150; opacity: 0; pointer-events: none; transition: opacity .2s;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="ambient-glow"></div>
+
+  <header class="topbar glass">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>Hey Dani Agent Studio</span>
+      <span class="ver-pill" id="verPill">v1.1.44</span>
+    </div>
+    <div class="top-mid">
+      <button type="button" class="glass-dd-btn" id="btnWfMenu" title="Switch workflow">
+        <span class="dd-label" id="wfMenuLabel">Loading workflows...</span>
+        <svg class="chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <button type="button" class="btn btn-soft-accent" id="btnAddNode" title="Add a node to canvas">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span>Add Node</span>
+      </button>
+    </div>
+    <div class="top-right">
+      <span class="ver-pill" id="tokPill">ctx 0 · tot 0</span>
+      <button type="button" class="btn btn-soft-accent" id="btnFoldMode" title="Toggle Grouped (folded folders) vs Flat view">Grouped</button>
+      <button type="button" class="btn" id="btnFit">Fit</button>
+      <button type="button" class="btn" id="btnInspector">Inspector</button>
+      <button type="button" class="btn" id="btnReload">Reload</button>
+      <button type="button" class="btn" id="btnTheme">Theme</button>
+    </div>
+  </header>
+
+  <div class="breadcrumb-bar float-bar glass hidden" id="groupBreadcrumb"></div>
+
+  <div class="multi-bar float-bar glass hidden" id="multiBar">
+    <span id="multiCount" style="font-size:12px;font-weight:700;color:var(--blue);white-space:nowrap;">0 selected</span>
+    <button type="button" class="btn btn-accent" id="btnMultiGroupNew" style="padding:5px 11px;">Group into Lead</button>
+    <button type="button" class="btn" id="btnMultiMoveGroup" style="padding:5px 11px;">Move to Group ▾</button>
+    <button type="button" class="btn" id="btnMultiClear" style="padding:5px 9px;" title="Clear selection">×</button>
+  </div>
+
+  <div class="marquee-box hidden" id="marqueeBox"></div>
+
+  <div class="gate-banner glass hidden" id="gateBanner">
+    <span id="gateText" style="font-size:12.5px;font-weight:600;"></span>
+    <button type="button" class="btn btn-ok" id="btnGateApprove">Approve</button>
+    <button type="button" class="btn btn-danger" id="btnGateReject">Reject</button>
+  </div>
+
+  <main class="viewport" id="viewport">
+    <div class="world" id="world">
+      <svg class="edges-layer" id="edgesSvg"></svg>
+      <div id="nodesLayer"></div>
+    </div>
+  </main>
+
+  <div class="zoom-pill glass">
+    <button type="button" class="btn" id="btnZoomOut" style="padding:3px 8px;">-</button>
+    <span id="zoomLabel">100%</span>
+    <button type="button" class="btn" id="btnZoomIn" style="padding:3px 8px;">+</button>
+  </div>
+
+  <aside class="drawer glass" id="drawer">
+    <div class="drawer-tabs">
+      <button type="button" class="dtab active" data-tab="node">Node</button>
+      <button type="button" class="dtab" data-tab="chat">Messages</button>
+      <button type="button" class="dtab" data-tab="log">Live Log</button>
+      <button type="button" class="dtab" data-tab="models">Models</button>
+      <button type="button" class="dtab" data-tab="mcp">MCP</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <form class="bottom-dock glass" id="runForm">
+    <input id="taskInput" type="text" placeholder="Enter task prompt for active workflow..." autocomplete="off" />
+    <button type="button" class="btn btn-danger" id="btnStop" style="display:none;">Stop</button>
+    <button type="submit" class="btn btn-accent" id="btnRun">Run</button>
+  </form>
+
+  <!-- Unified Liquid Glass Popover Portal (Custom Dropdowns Only) -->
+  <div class="glass-popover" id="floatingPopover" hidden role="menu"></div>
+
+  <div class="toast glass" id="toast"></div>
+
+  <script>
+    const ui = {
+      state: null,
+      seq: 0,
+      selectedNodeId: "",
+      activeTab: "node",
+      zoom: 0.9,
+      panX: 80,
+      panY: 110,
+      wiringFrom: "",
+      nodeDetail: null,
+      mcpServers: [],
+      mcpInfo: null,
+      llmRunners: [],
+      dragging: null,
+      panning: null,
+      didFit: false,
+      popoverAnchor: null,
+      llmProvider: "ollama",
+      mcpTransport: "stdio",
+      foldGroups: true,
+      activeGroupId: "",
+      multiSelected: new Set(),
+      marquee: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    const CHEV_SVG = `<svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`;
+
+    const NODE_ICONS = {
+      script: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>`,
+      build: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>`,
+      timer: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 15 15"/><line x1="10" y1="2" x2="14" y2="2"/></svg>`,
+      gate: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+      tool: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`,
+      output: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`,
+      trigger: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+      lead: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>`,
+      agent: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="10" r="1"/><circle cx="15" cy="10" r="1"/><path d="M9 15h6"/></svg>`,
+      review: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><polyline points="8 11 10.5 13.5 14.5 9"/></svg>`,
+      image: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`,
+      api: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
+      custom: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`
+    };
+
+    const ADD_NODE_PALETTE = [
+      {
+        section: "AI Agents & Orchestration",
+        items: [
+          { key: "agent", type: "agent", title: "Branch Worker", desc: "Autonomous AI CLI or LLM execution node", badge: "AI", tone: "accent" },
+          { key: "lead", type: "lead", title: "Branch Lead", desc: "Domain lead & collapsible sub-group router", badge: "AI", tone: "accent" },
+          { key: "review", type: "review", title: "QA Review", desc: "Logic + visual audit (approved / reject loop)", badge: "AI", tone: "err" },
+          { key: "trigger", type: "trigger", title: "Entry Trigger", desc: "Root entry point routing tasks downstream", badge: "ROOT", tone: "accent", singleton: true }
+        ]
+      },
+      {
+        section: "Scripts & Control Flow",
+        items: [
+          { key: "script", type: "agent", title: "Script Runner", desc: "Run Python or Shell commands directly", badge: "SCRIPT", tone: "ok" },
+          { key: "build", type: "build", title: "Build & Package", desc: "Pure release build & verify script", badge: "SCRIPT", tone: "ok" },
+          { key: "timer", type: "timer", title: "Timer / Schedule", desc: "Countdown (delay=) or daily clock (at=HH:MM)", badge: "TIMER", tone: "ok" },
+          { key: "gate", type: "gate", title: "Human Gate", desc: "Pause workflow for manual approval", badge: "GATE", tone: "err" },
+          { key: "tool", type: "tool", title: "Tool / MCP", desc: "Attach MCP or CLI tools to a branch", badge: "TOOL", tone: "blue" },
+          { key: "output", type: "output", title: "Final Output", desc: "Collect final summary, logs & artifacts", badge: "OUT", tone: "blue" }
+        ]
+      },
+      {
+        section: "Media & External API",
+        items: [
+          { key: "image", type: "image", title: "Image Generator", desc: "Storyboard & visual asset generation", badge: "AI", tone: "accent" },
+          { key: "api", type: "api", title: "Third-Party API", desc: "Direct OpenAI, Gemini, Ollama or HTTP API", badge: "API", tone: "blue" },
+          { key: "custom", type: "custom", title: "Custom Node", desc: "Flexible prompt, workspace & runner", badge: "FLEX", tone: "accent" }
+        ]
+      }
+    ];
+
+    function fmtTok(n) {
+      const v = Number(n || 0);
+      if (v >= 1e12) return (v / 1e12).toFixed(2).replace(/\.00$/, "") + "T";
+      if (v >= 1e9) return (v / 1e9).toFixed(2).replace(/\.00$/, "") + "B";
+      if (v >= 1e6) return (v / 1e6).toFixed(1).replace(/\.0$/, "") + "M";
+      if (v >= 1e3) return (v / 1e3).toFixed(1).replace(/\.0$/, "") + "k";
+      return String(Math.round(v));
+    }
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+
+    function toast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(ui._toastT);
+      ui._toastT = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    async function api(path, method = "GET", body = null) {
+      const opts = { method, headers: {} };
+      if (body !== null) {
+        opts.headers["Content-Type"] = "application/json";
+        opts.body = JSON.stringify(body);
+      }
+      const r = await fetch(path, opts);
+      return await r.json();
+    }
+
+    // ── Timer Spec Parser / Compiler (100% synced with heydani_core/timers.py) ──
+    function parseTimerSpecUi(rawText) {
+      const raw = String(rawText || "").trim();
+      const atM = raw.match(/\bat\s*=\s*(\d{1,2})\s*:\s*(\d{2})(?:\s*:\s*\d{2})?/i);
+      if (atM) {
+        const hh = String(Math.min(23, Math.max(0, parseInt(atM[1], 10) || 0))).padStart(2, "0");
+        const mm = String(Math.min(59, Math.max(0, parseInt(atM[2], 10) || 0))).padStart(2, "0");
+        const note = raw.replace(atM[0], "").replace(/^[\s|·\-:]+/, "").trim();
+        return { mode: "at", value: `${hh}:${mm}`, label: `at=${hh}:${mm}`, note };
+      }
+      const delM = raw.match(/\bdelay\s*=\s*([0-9]+(?:\.[0-9]+)?(?:[a-z]+(?:[0-9]+(?:\.[0-9]+)?[a-z]+)*)?)/i);
+      if (delM) {
+        const val = delM[1].toLowerCase();
+        const note = raw.replace(delM[0], "").replace(/^[\s|·\-:]+/, "").trim();
+        return { mode: "delay", value: val, label: `delay=${val}`, note };
+      }
+      return { mode: "delay", value: "30m", label: "delay=30m", note: raw };
+    }
+
+    function compileTimerSpec(mode, val, note) {
+      const cleanVal = String(val || "").trim() || (mode === "at" ? "09:00" : "30m");
+      const spec = mode === "at" ? `at=${cleanVal}` : `delay=${cleanVal}`;
+      const cleanNote = String(note || "").trim();
+      return cleanNote ? `${spec} | ${cleanNote}` : spec;
+    }
+
+    // ── Unified Floating Liquid Glass Popover Engine ──
+    function closePopover() {
+      const pop = $("floatingPopover");
+      pop.hidden = true;
+      pop.innerHTML = "";
+      if (ui.popoverAnchor) {
+        ui.popoverAnchor.classList.remove("is-open");
+        ui.popoverAnchor = null;
+      }
+    }
+
+    function openPopover(anchorEl, contentHtml, opts = {}) {
+      const pop = $("floatingPopover");
+      if (ui.popoverAnchor === anchorEl && !pop.hidden) {
+        closePopover();
+        return null;
+      }
+      closePopover();
+      ui.popoverAnchor = anchorEl;
+      anchorEl.classList.add("is-open");
+      pop.style.width = opts.width ? `${opts.width}px` : "";
+      pop.innerHTML = contentHtml;
+      pop.hidden = false;
+
+      const r = anchorEl.getBoundingClientRect();
+      const pw = pop.offsetWidth || opts.width || 260;
+      const ph = pop.offsetHeight || 280;
+      let left = opts.align === "right" ? (r.right - pw) : r.left;
+      left = Math.max(12, Math.min(window.innerWidth - pw - 12, left));
+      let top = r.bottom + 7;
+      if (top + ph > window.innerHeight - 14 && r.top - ph - 7 > 12) {
+        top = r.top - ph - 7;
+      }
+      top = Math.max(12, Math.min(window.innerHeight - ph - 12, top));
+      pop.style.left = `${Math.round(left)}px`;
+      pop.style.top = `${Math.round(top)}px`;
+      return pop;
+    }
+
+    document.addEventListener("pointerdown", (ev) => {
+      const pop = $("floatingPopover");
+      if (pop.hidden) return;
+      if (pop.contains(ev.target)) return;
+      if (ui.popoverAnchor && ui.popoverAnchor.contains(ev.target)) return;
+      closePopover();
+    });
+    window.addEventListener("keydown", (ev) => { if (ev.key === "Escape") closePopover(); });
+    window.addEventListener("resize", closePopover);
+
+    // ── Tool & Model Helpers ──
+    function getToolsList() {
+      return Array.isArray(ui.state?.tools) ? ui.state.tools : [];
+    }
+    function getToolById(tid) {
+      return getToolsList().find((t) => t && t.id === tid) || null;
+    }
+    function getToolDisplay(tid) {
+      if (!tid) return { label: "Auto (Default)", dot: "" };
+      const t = getToolById(tid);
+      if (!t) return { label: tid, dot: "" };
+      const dot = t.ready ? "ready" : (t.installed ? "inst" : "");
+      return { label: t.short_name || t.name || t.id, dot };
+    }
+    function getModelDisplay(tid, mid) {
+      if (!mid) return "Default model";
+      const t = getToolById(tid);
+      const raw = Array.isArray(t?.models) ? t.models : [];
+      for (const m of raw) {
+        if (typeof m === "object" && m && m.id === mid) return m.name || m.id;
+      }
+      return mid;
+    }
+
+    function openRunnerPopover(anchorEl, currentToolId, onPick) {
+      const tools = getToolsList();
+      const scriptTools = tools.filter((t) => t && (t.id === "script" || t.kind === "script"));
+      const readyTools = tools.filter((t) => t && !scriptTools.includes(t) && (t.ready || t.installed || t.kind === "api" || t.kind === "llm_runner"));
+      const otherTools = tools.filter((t) => t && !scriptTools.includes(t) && !readyTools.includes(t));
+
+      const renderToolItem = (t) => {
+        const sel = t.id === currentToolId;
+        const isSc = t.id === "script" || t.kind === "script";
+        const dotCls = isSc ? "ready" : (t.ready ? "ready" : (t.installed ? "inst" : ""));
+        const lbl = t.short_name || t.name || t.id;
+        const badge = isSc ? `<span class="pop-badge ok">SCRIPT</span>` : `<span class="pop-badge">${Array.isArray(t.models) ? t.models.length : 0}m</span>`;
+        return `
+          <button type="button" class="pop-item ${sel ? "is-selected" : ""}" data-pick-tool="${esc(t.id)}">
+            <span class="pop-dot ${dotCls}"></span>
+            <span class="pop-meta">
+              <span class="pop-title-row"><span class="pop-title">${esc(lbl)}</span>${badge}</span>
+              <span class="pop-desc">${esc(isSc ? "Run Shell / Python directly" : (t.id || ""))}</span>
+            </span>
+          </button>`;
+      };
+
+      let html = `<div class="pop-list">`;
+      html += `
+        <button type="button" class="pop-item ${!currentToolId ? "is-selected" : ""}" data-pick-tool="">
+          <span class="pop-dot"></span>
+          <span class="pop-meta"><span class="pop-title">Auto (Default)</span><span class="pop-desc">Let orchestrator pick active runner</span></span>
+        </button>`;
+      if (scriptTools.length) {
+        html += `<div class="pop-section">Pure Script</div>${scriptTools.map(renderToolItem).join("")}`;
+      }
+      if (readyTools.length) {
+        html += `<div class="pop-section">Installed & Ready</div>${readyTools.map(renderToolItem).join("")}`;
+      }
+      if (otherTools.length) {
+        html += `<div class="pop-section">Other CLIs</div>${otherTools.map(renderToolItem).join("")}`;
+      }
+      html += `</div>`;
+
+      const pop = openPopover(anchorEl, html, { width: 280 });
+      if (!pop) return;
+      pop.querySelectorAll("[data-pick-tool]").forEach((btn) => {
+        btn.onclick = () => {
+          const val = btn.dataset.pickTool;
+          closePopover();
+          onPick(val);
+        };
+      });
+    }
+
+    function openModelPopover(anchorEl, toolId, currentModelId, onPick) {
+      const tool = getToolById(toolId);
+      const rawModels = Array.isArray(tool?.models) ? tool.models : [];
+      const items = rawModels
+        .map((m) => typeof m === "string" ? { id: m, name: m } : { id: String(m.id || ""), name: String(m.name || m.id || "") })
+        .filter((m) => m.id);
+
+      const renderItems = (q) => {
+        const needle = String(q || "").trim().toLowerCase();
+        const filtered = needle ? items.filter((m) => m.id.toLowerCase().includes(needle) || m.name.toLowerCase().includes(needle)) : items;
+        let out = "";
+        if (!filtered.length) {
+          out += `<div style="padding:10px;font-size:11.5px;color:var(--muted);text-align:center;">No matching models</div>`;
+        } else {
+          for (const m of filtered) {
+            const sel = m.id === currentModelId;
+            out += `
+              <button type="button" class="pop-item ${sel ? "is-selected" : ""}" data-pick-model="${esc(m.id)}">
+                <span class="pop-dot ${sel ? "ready" : ""}"></span>
+                <span class="pop-meta">
+                  <span class="pop-title">${esc(m.name)}</span>
+                  ${m.name !== m.id ? `<span class="pop-desc">${esc(m.id)}</span>` : ""}
+                </span>
+              </button>`;
+          }
+        }
+        return out;
+      };
+
+      const html = `
+        ${items.length > 5 ? `<div class="pop-search-wrap"><input class="pop-search" id="popModelSearch" placeholder="Filter ${items.length} models..." autocomplete="off" /></div>` : ""}
+        <div class="pop-list" id="popModelList">${renderItems("")}</div>
+        <div class="pop-foot">
+          <button type="button" class="pop-item" id="popCustomModelBtn">
+            <span class="pop-ic accent">+</span>
+            <span class="pop-meta"><span class="pop-title">Custom Model ID...</span><span class="pop-desc">Type any Ollama / API model slug</span></span>
+          </button>
+        </div>`;
+
+      const pop = openPopover(anchorEl, html, { width: 295 });
+      if (!pop) return;
+
+      const bindList = () => {
+        pop.querySelectorAll("[data-pick-model]").forEach((btn) => {
+          btn.onclick = () => {
+            const val = btn.dataset.pickModel;
+            closePopover();
+            onPick(val);
+          };
+        });
+      };
+      bindList();
+      const sInp = pop.querySelector("#popModelSearch");
+      if (sInp) {
+        sInp.focus();
+        sInp.oninput = () => {
+          pop.querySelector("#popModelList").innerHTML = renderItems(sInp.value);
+          bindList();
+        };
+      }
+      pop.querySelector("#popCustomModelBtn").onclick = () => {
+        closePopover();
+        const typed = prompt("Enter custom Model ID:", currentModelId || "");
+        if (typed && typed.trim()) onPick(typed.trim());
+      };
+    }
+
+    function openWorkflowPopover(anchorEl) {
+      const wfs = ui.state?.workflows || [];
+      const activeId = ui.state?.active_workflow_id || "";
+      const canDelete = wfs.length > 1;
+      const editSvg = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
+      const trashSvg = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`;
+
+      let html = `<div class="pop-list"><div class="pop-section">Workflows (${wfs.length})</div>`;
+      for (const w of wfs) {
+        const sel = w.id === activeId;
+        html += `
+          <div class="pop-wf-row ${sel ? "is-selected" : ""}">
+            <button type="button" class="pop-item" data-pick-wf="${esc(w.id)}">
+              <span class="pop-dot ${sel ? "ready" : ""}"></span>
+              <span class="pop-meta">
+                <span class="pop-title-row">
+                  <span class="pop-title">${esc(w.name || w.id)}</span>
+                  <span class="pop-badge">${w.node_count || 0}</span>
+                </span>
+                <span class="pop-desc">${esc(w.id)}</span>
+              </span>
+            </button>
+            <button type="button" class="pop-act-btn" data-ren-wf="${esc(w.id)}" data-ren-name="${esc(w.name || w.id)}" title="Rename workflow">${editSvg}</button>
+            <button type="button" class="pop-act-btn danger" data-del-wf="${esc(w.id)}" data-del-name="${esc(w.name || w.id)}" ${canDelete ? "" : "disabled"} title="${canDelete ? "Delete workflow" : "Keep at least 1 workflow"}">${trashSvg}</button>
+          </div>`;
+      }
+      html += `</div><div class="pop-foot">
+        <button type="button" class="pop-item" id="popNewWfBtn">
+          <span class="pop-ic accent">+</span>
+          <span class="pop-meta"><span class="pop-title">New Workflow</span><span class="pop-desc">Create a clean blank DAG canvas</span></span>
+        </button>
+      </div>`;
+
+      const pop = openPopover(anchorEl, html, { width: 344 });
+      if (!pop) return;
+      pop.querySelectorAll("[data-pick-wf]").forEach((btn) => {
+        btn.onclick = async () => {
+          const wid = btn.dataset.pickWf;
+          closePopover();
+          ui.didFit = false;
+          ui.selectedNodeId = "";
+          ui.activeGroupId = "";
+          ui.multiSelected.clear();
+          updateMultiBar();
+          await api("/api/acp/workflows/select", "POST", { workflow_id: wid });
+          await fetchStateOnce();
+          renderDrawer();
+        };
+      });
+      pop.querySelectorAll("[data-ren-wf]").forEach((btn) => {
+        btn.onclick = async (ev) => {
+          ev.stopPropagation();
+          const wid = btn.dataset.renWf;
+          const oldName = btn.dataset.renName || wid;
+          closePopover();
+          const nextName = prompt("Rename workflow:", oldName);
+          if (!nextName || !nextName.trim() || nextName.trim() === oldName) return;
+          const res = await api("/api/acp/workflows/update", "POST", { workflow_id: wid, name: nextName.trim() });
+          toast(res.ok ? "Workflow renamed" : (res.error || "Rename failed"));
+          await fetchStateOnce();
+        };
+      });
+      pop.querySelectorAll("[data-del-wf]").forEach((btn) => {
+        btn.onclick = async (ev) => {
+          ev.stopPropagation();
+          const wid = btn.dataset.delWf;
+          const wName = btn.dataset.delName || wid;
+          if (!confirm(`Delete workflow "${wName}"? This cannot be undone.`)) return;
+          closePopover();
+          const res = await api("/api/acp/workflows/delete", "POST", { workflow_id: wid });
+          if (res.ok) {
+            ui.didFit = false;
+            ui.selectedNodeId = "";
+            ui.activeGroupId = "";
+            ui.multiSelected.clear();
+            updateMultiBar();
+            if (res.state) applyState(res.state);
+            else await fetchStateOnce();
+            renderDrawer();
+            toast(`Deleted "${wName}"`);
+          } else {
+            toast(res.error || "Cannot delete workflow");
+          }
+        };
+      });
+      pop.querySelector("#popNewWfBtn").onclick = async () => {
+        closePopover();
+        const name = prompt("New workflow name:", "My Agent Workflow");
+        if (!name) return;
+        ui.didFit = false;
+        await api("/api/acp/workflows/create", "POST", { name, blank: true });
+        await fetchStateOnce();
+        toast("Workflow created");
+      };
+    }
+
+    function openAddNodePopover(anchorEl) {
+      const hasTrigger = (ui.state?.workflow?.nodes || []).some((n) => n.type === "trigger");
+      let html = `<div class="pop-list">`;
+      for (const grp of ADD_NODE_PALETTE) {
+        html += `<div class="pop-section">${esc(grp.section)}</div>`;
+        for (const it of grp.items) {
+          const disabled = it.singleton && hasTrigger;
+          const bCls = it.tone === "ok" ? "ok" : (it.tone === "blue" ? "blue" : "accent");
+          html += `
+            <button type="button" class="pop-item" data-add-key="${esc(it.key)}" ${disabled ? "disabled" : ""}>
+              <span class="pop-ic ${it.tone}">${NODE_ICONS[it.key] || NODE_ICONS.agent}</span>
+              <span class="pop-meta">
+                <span class="pop-title-row">
+                  <span class="pop-title">${esc(it.title)}</span>
+                  <span class="pop-badge ${bCls}">${esc(it.badge)}</span>
+                </span>
+                <span class="pop-desc">${esc(disabled ? "Already present in workflow" : it.desc)}</span>
+              </span>
+            </button>`;
+        }
+      }
+      html += `</div>`;
+
+      const pop = openPopover(anchorEl, html, { width: 332 });
+      if (!pop) return;
+      pop.querySelectorAll("[data-add-key]").forEach((btn) => {
+        btn.onclick = async () => {
+          const key = btn.dataset.addKey;
+          closePopover();
+          const isScript = key === "script";
+          const isBuild = key === "build";
+          const isTimer = key === "timer";
+          const payload = {
+            type: isScript ? "agent" : key,
+            title: isScript ? "New Script" : (isTimer ? "New Timer" : `New ${key}`),
+            tool_id: (isScript || isBuild) ? "script" : "",
+            model_id: (isScript || isBuild) ? "deterministic" : "",
+            script_command: isScript ? 'python -c "print(\'ok\')"' : "",
+            system_prompt: isTimer ? "delay=30m" : "",
+            x: Math.round((window.innerWidth * 0.42 - ui.panX) / ui.zoom),
+            y: Math.round((window.innerHeight * 0.42 - ui.panY) / ui.zoom)
+          };
+          if (ui.activeGroupId && key !== "trigger") {
+            payload.group_id = ui.activeGroupId;
+          }
+          const res = await api("/api/acp/node/add", "POST", payload);
+          if (res.ok && res.node?.id) ui.selectedNodeId = res.node.id;
+          toast(res.ok ? `Added ${key} node` : (res.error || "Failed to add node"));
+          await fetchStateOnce();
+          renderDrawer();
+        };
+      });
+    }
+
+    // ── Manual Grouping, Collapsible Sub-Groups & Multi-Select ──
+    function getGroupCandidates(excludeSet) {
+      const wf = ui.state?.workflow;
+      const nodes = wf?.nodes || [];
+      const byId = new Map(nodes.map((n) => [n.id, n]));
+      const ex = excludeSet instanceof Set ? excludeSet : new Set(excludeSet || []);
+      const isDescendantOfExcluded = (nid) => {
+        let cur = nid;
+        const seen = new Set();
+        while (cur && !seen.has(cur)) {
+          if (ex.has(cur)) return true;
+          seen.add(cur);
+          const n = byId.get(cur);
+          cur = n ? String(n.group_id || "") : "";
+        }
+        return false;
+      };
+      return nodes.filter((n) => n.type === "lead" && !isDescendantOfExcluded(n.id));
+    }
+
+    function openGroupPickerPopover(anchorEl, currentGroupId, excludeSet, onPick) {
+      const leads = getGroupCandidates(excludeSet);
+      const curGid = String(currentGroupId || "");
+      let html = `<div class="pop-list">
+        <div class="pop-section">Assign to Group</div>
+        <button type="button" class="pop-item ${!curGid ? "is-selected" : ""}" data-pick-grp="">
+          <span class="pop-dot ${!curGid ? "ready" : ""}"></span>
+          <span class="pop-meta"><span class="pop-title">Root Canvas (No Group)</span><span class="pop-desc">Top-level canvas</span></span>
+        </button>`;
+      if (leads.length) {
+        html += `<div class="pop-section">Branch Leads (${leads.length})</div>`;
+        for (const ld of leads) {
+          const sel = ld.id === curGid;
+          html += `
+            <button type="button" class="pop-item ${sel ? "is-selected" : ""}" data-pick-grp="${esc(ld.id)}">
+              <span class="pop-ic accent">${NODE_ICONS.lead}</span>
+              <span class="pop-meta">
+                <span class="pop-title">${esc(ld.title || ld.id)}</span>
+                <span class="pop-desc">${esc(ld.branch_tag || ld.id)}</span>
+              </span>
+            </button>`;
+        }
+      } else {
+        html += `<div style="padding:10px;font-size:11.5px;color:var(--muted);">Add a Branch Lead node first, or select nodes and click "Group into Lead".</div>`;
+      }
+      html += `</div>`;
+      const pop = openPopover(anchorEl, html, { width: 286 });
+      if (!pop) return;
+      pop.querySelectorAll("[data-pick-grp]").forEach((btn) => {
+        btn.onclick = () => {
+          const gid = btn.dataset.pickGrp;
+          closePopover();
+          onPick(gid);
+        };
+      });
+    }
+
+    function getVisibleNodes(wf) {
+      const nodes = wf?.nodes || [];
+      if (!ui.foldGroups) return nodes;
+      const byId = new Map(nodes.map((n) => [n.id, n]));
+      if (ui.activeGroupId && !byId.has(ui.activeGroupId)) {
+        ui.activeGroupId = "";
+      }
+      if (ui.activeGroupId) {
+        return nodes.filter((n) => n.id === ui.activeGroupId || String(n.group_id || "") === ui.activeGroupId);
+      }
+      return nodes.filter((n) => {
+        const gid = String(n.group_id || "").trim();
+        return !gid || gid === "__root__" || !byId.has(gid);
+      });
+    }
+
+    function resolveVisibleEndpoint(nid, byId, visibleIds) {
+      let cur = nid;
+      const seen = new Set();
+      while (cur && !seen.has(cur)) {
+        if (visibleIds.has(cur)) return cur;
+        seen.add(cur);
+        const n = byId.get(cur);
+        const p = n ? String(n.group_id || "").trim() : "";
+        if (!p || p === "__root__") break;
+        cur = p;
+      }
+      return null;
+    }
+
+    function renderBreadcrumb() {
+      const bar = $("groupBreadcrumb");
+      const wf = ui.state?.workflow;
+      if (!ui.foldGroups || !ui.activeGroupId || !wf) {
+        bar.classList.add("hidden");
+        bar.innerHTML = "";
+        return;
+      }
+      const byId = new Map((wf.nodes || []).map((n) => [n.id, n]));
+      const chain = [];
+      let cur = ui.activeGroupId;
+      const seen = new Set();
+      while (cur && byId.has(cur) && !seen.has(cur)) {
+        seen.add(cur);
+        chain.unshift(byId.get(cur));
+        cur = String(byId.get(cur).group_id || "").trim();
+      }
+      let html = `<button type="button" class="crumb-btn" data-crumb="">← Root Canvas</button>`;
+      chain.forEach((ld, idx) => {
+        const isLast = idx === chain.length - 1;
+        html += `<span class="crumb-sep">›</span><button type="button" class="crumb-btn ${isLast ? "active" : ""}" data-crumb="${esc(ld.id)}">${esc(ld.title || ld.id)}</button>`;
+      });
+      bar.innerHTML = html;
+      bar.classList.remove("hidden");
+      bar.querySelectorAll("[data-crumb]").forEach((b) => {
+        b.onclick = () => {
+          ui.activeGroupId = b.dataset.crumb || "";
+          ui.multiSelected.clear();
+          updateMultiBar();
+          renderGraph();
+          fitView();
+        };
+      });
+    }
+
+    function enterGroup(leadId) {
+      if (!leadId) return;
+      ui.foldGroups = true;
+      ui.activeGroupId = leadId;
+      ui.multiSelected.clear();
+      updateFoldButton();
+      updateMultiBar();
+      renderGraph();
+      fitView();
+    }
+
+    function updateFoldButton() {
+      const btn = $("btnFoldMode");
+      if (!btn) return;
+      btn.textContent = ui.foldGroups ? "Grouped" : "Flat";
+      btn.classList.toggle("btn-soft-accent", ui.foldGroups);
+    }
+
+    function updateMultiBar() {
+      const bar = $("multiBar");
+      const n = ui.multiSelected.size;
+      if (n <= 0) {
+        bar.classList.add("hidden");
+        return;
+      }
+      $("multiCount").textContent = `${n} selected`;
+      bar.classList.remove("hidden");
+    }
+
+    async function groupSelectedIntoNewLead() {
+      const wf = ui.state?.workflow;
+      if (!wf) return;
+      const byId = new Map((wf.nodes || []).map((n) => [n.id, n]));
+      const targets = [...ui.multiSelected].map((id) => byId.get(id)).filter((n) => n && n.type !== "trigger");
+      if (!targets.length) return toast("Select at least 1 non-trigger node (Ctrl+Click or Shift+Drag)");
+      const title = prompt("New Group (Branch Lead) name:", "New Branch Group");
+      if (!title || !title.trim()) return;
+
+      const avgX = Math.round(targets.reduce((s, n) => s + Number(n.x || 0), 0) / targets.length) - 120;
+      const avgY = Math.round(targets.reduce((s, n) => s + Number(n.y || 0), 0) / targets.length);
+      const addRes = await api("/api/acp/node/add", "POST", {
+        type: "lead",
+        title: title.trim(),
+        group_id: ui.activeGroupId || "",
+        x: avgX,
+        y: avgY
+      });
+      if (!addRes.ok || !addRes.node?.id) return toast(addRes.error || "Failed to create Lead");
+      const newLeadId = addRes.node.id;
+      const tIds = new Set(targets.map((n) => n.id));
+      const hasInternalIncoming = new Set();
+      for (const e of (wf.edges || [])) {
+        if (tIds.has(e.from_node) && tIds.has(e.to_node)) hasInternalIncoming.add(e.to_node);
+      }
+      for (const n of targets) {
+        await api("/api/acp/node/update", "POST", { node_id: n.id, group_id: newLeadId });
+        if (!hasInternalIncoming.has(n.id)) {
+          await api("/api/acp/edge/connect", "POST", { from_node: newLeadId, from_port: "out", to_node: n.id, to_port: "in" });
+        }
+      }
+      ui.multiSelected.clear();
+      ui.selectedNodeId = newLeadId;
+      updateMultiBar();
+      await fetchStateOnce();
+      renderDrawer();
+      toast(`Grouped ${targets.length} node(s) into "${title.trim()}"`);
+    }
+
+    async function moveSelectedToGroup(targetGid) {
+      const wf = ui.state?.workflow;
+      if (!wf) return;
+      const byId = new Map((wf.nodes || []).map((n) => [n.id, n]));
+      const targets = [...ui.multiSelected].map((id) => byId.get(id)).filter((n) => n && n.type !== "trigger" && n.id !== targetGid);
+      if (!targets.length) return toast("No eligible nodes selected");
+      for (const n of targets) {
+        await api("/api/acp/node/update", "POST", { node_id: n.id, group_id: targetGid || "" });
+      }
+      ui.multiSelected.clear();
+      updateMultiBar();
+      await fetchStateOnce();
+      renderDrawer();
+      toast(targetGid ? `Moved ${targets.length} node(s) into group` : `Moved ${targets.length} node(s) to Root Canvas`);
+    }
+
+    // ── Canvas Transform, Fit & Edges ──
+    function applyTransform() {
+      $("world").style.transform = `translate3d(${ui.panX}px, ${ui.panY}px, 0) scale(${ui.zoom})`;
+      $("zoomLabel").textContent = Math.round(ui.zoom * 100) + "%";
+    }
+
+    function fitView() {
+      const nodes = getVisibleNodes(ui.state?.workflow);
+      if (!nodes.length) return;
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      for (const n of nodes) {
+        const x = Number(n.x || 0), y = Number(n.y || 0);
+        minX = Math.min(minX, x); minY = Math.min(minY, y);
+        maxX = Math.max(maxX, x + 286); maxY = Math.max(maxY, y + 175);
+      }
+      const vw = window.innerWidth - ($("drawer").classList.contains("hidden") ? 40 : 420);
+      const vh = window.innerHeight - 170;
+      const bw = Math.max(300, maxX - minX);
+      const bh = Math.max(200, maxY - minY);
+      ui.zoom = Math.max(0.2, Math.min(1.05, Math.min(vw / bw, vh / bh) * 0.88));
+      ui.panX = 28 + (vw - bw * ui.zoom) / 2 - minX * ui.zoom;
+      ui.panY = 82 + (vh - bh * ui.zoom) / 2 - minY * ui.zoom;
+      applyTransform();
+    }
+
+    function renderEdges() {
+      const wf = ui.state?.workflow;
+      if (!wf) return;
+      const byId = new Map((wf.nodes || []).map((n) => [n.id, n]));
+      const visNodes = getVisibleNodes(wf);
+      const visIds = new Set(visNodes.map((n) => n.id));
+      const activeEdges = new Set(wf.active_edges || []);
+      const drawnPairs = new Set();
+      let html = "";
+      for (const e of (wf.edges || [])) {
+        const va = resolveVisibleEndpoint(e.from_node, byId, visIds);
+        const vb = resolveVisibleEndpoint(e.to_node, byId, visIds);
+        if (!va || !vb || va === vb) continue;
+        const isDirect = va === e.from_node && vb === e.to_node;
+        const pairKey = `${va}->${vb}:${e.from_port || "out"}`;
+        if (!isDirect && drawnPairs.has(pairKey)) continue;
+        drawnPairs.add(pairKey);
+        const a = byId.get(va), b = byId.get(vb);
+        if (!a || !b) continue;
+        const x1 = Number(a.x || 0) + 286, y1 = Number(a.y || 0) + 74;
+        const x2 = Number(b.x || 0), y2 = Number(b.y || 0) + 74;
+        const dx = Math.max(60, Math.abs(x2 - x1) * 0.45);
+        const d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+        const isReject = ["reject", "fail", "retry", "loop"].includes(String(e.from_port || "").toLowerCase());
+        const isAct = activeEdges.has(e.id) || a.status === "running";
+        html += `<path class="edge-path ${isAct ? "is-active" : ""} ${isReject ? "is-reject" : ""}" ${isDirect ? `data-edge-id="${esc(e.id)}"` : ""} d="${d}"><title>${isDirect ? "Click to remove connection" : "Rolled-up group edge (open group to edit)"}</title></path>`;
+      }
+      $("edgesSvg").innerHTML = html;
+      $("edgesSvg").querySelectorAll("[data-edge-id]").forEach((pEl) => {
+        pEl.addEventListener("click", async (ev) => {
+          ev.stopPropagation();
+          const eid = pEl.dataset.edgeId;
+          if (!eid) return;
+          const res = await api("/api/acp/edge/disconnect", "POST", { edge_id: eid });
+          toast(res.ok ? "Edge removed" : (res.error || "Remove failed"));
+          await fetchStateOnce();
+        });
+      });
+    }
+
+    function nodeToneClass(n) {
+      const nt = String(n.type || "").toLowerCase();
+      const isSc = String(n.tool_id || "").toLowerCase() === "script";
+      if (isSc || nt === "timer" || nt === "build") return "accent-ok";
+      if (nt === "review" || nt === "gate") return "accent-err";
+      if (nt === "output" || nt === "tool" || nt === "api") return "accent-blue";
+      return "";
+    }
+
+    function renderGraph() {
+      const wf = ui.state?.workflow;
+      if (!wf) return;
+      renderBreadcrumb();
+      const gp = wf.group_progress || {};
+      const nodes = getVisibleNodes(wf);
+      const layer = $("nodesLayer");
+      layer.innerHTML = "";
+
+      for (const n of nodes) {
+        const card = document.createElement("div");
+        const st = String(n.status || "idle").toLowerCase();
+        const isRun = st === "running" || st === "waiting_timer" || Boolean(n.is_active);
+        const isErr = st === "error";
+        const nType = String(n.type || "agent").toLowerCase();
+        const isScript = String(n.tool_id || "").toLowerCase() === "script";
+        const isDeterministic = isScript || ["timer", "gate", "tool", "output"].includes(nType);
+        const isMulti = ui.multiSelected.has(n.id);
+
+        card.className = "node-card glass " + nodeToneClass(n)
+          + (ui.selectedNodeId === n.id ? " selected" : "")
+          + (isMulti ? " multi-selected" : "")
+          + (isRun ? " is-running" : "")
+          + (isErr ? " is-error" : "")
+          + (n.enabled === false ? " is-disabled" : "");
+        card.style.left = `${Number(n.x || 0)}px`;
+        card.style.top = `${Number(n.y || 0)}px`;
+        card.dataset.nodeId = n.id;
+
+        const gInfo = gp[n.id];
+        const isCurrentGroupRoot = ui.activeGroupId === n.id;
+        let gHtml = "";
+        if (nType === "lead" && (gInfo?.total > 0 || !isCurrentGroupRoot)) {
+          const total = gInfo?.total || 0;
+          const dotCls = (gInfo?.running || 0) > 0 ? "run" : ((gInfo?.error || 0) > 0 ? "err" : "");
+          const label = !total
+            ? "Empty group"
+            : ((gInfo.awaiting || 0) > 0
+                ? `${gInfo.awaiting} awaiting · ${total} nodes`
+                : ((gInfo.running || 0) > 0
+                    ? `${gInfo.running} running · ${total} nodes`
+                    : ((gInfo.error || 0) > 0
+                        ? `${gInfo.error} error · ${total} nodes`
+                        : `${total} nodes in group`)));
+          const cue = isCurrentGroupRoot ? `${gInfo?.pct || 0}%` : `${total ? (gInfo.pct || 0) + "% " : ""}<span class="group-open-cue">Open →</span>`;
+          gHtml = `<button type="button" class="group-strip" style="width:100%;" data-open-group="${esc(n.id)}" title="${isCurrentGroupRoot ? "Current active group" : "Open group canvas"}"><span><span class="group-dot ${dotCls}"></span>${esc(label)}</span><span>${cue}</span></button>`;
+        }
+
+        // Card middle strip: completely type-aware custom Liquid Glass controls
+        let midHtml = "";
+        if (nType === "timer") {
+          const tSpec = parseTimerSpecUi(n.system_prompt);
+          const loopLbl = n.auto_restart ? "unless-stopped" : "once";
+          midHtml = `<div class="det-strip"><span>⏱ ${esc(tSpec.label)}</span><span>${esc(loopLbl)}</span></div>`;
+        } else if (nType === "gate") {
+          const gm = String(n.gate_mode || "inherit").toUpperCase();
+          midHtml = `<div class="det-strip accent"><span>✋ APPROVAL GATE</span><span>${esc(gm)}</span></div>`;
+        } else if (nType === "tool") {
+          const tags = Array.isArray(n.tool_match) && n.tool_match.length ? n.tool_match.slice(0, 2).join(", ") : "MCP / CLI";
+          midHtml = `<div class="det-strip blue"><span>🔧 TOOL ATTACH</span><span>${esc(tags)}</span></div>`;
+        } else if (nType === "output") {
+          midHtml = `<div class="det-strip blue"><span>✓ FINAL OUTPUT</span><span>SUMMARY</span></div>`;
+        } else if (isScript) {
+          midHtml = `
+            <div class="node-pickers">
+              <button type="button" class="mini-dd" data-card-tool="${esc(n.id)}" title="Switch runner">
+                <span class="mini-dd-txt"><span class="pop-dot ready"></span><span>Script</span></span>${CHEV_SVG}
+              </button>
+              <span class="status-pill done" style="text-align:center;padding:5px 6px;font-family:var(--mono);">PURE SCRIPT</span>
+            </div>`;
+        } else {
+          const td = getToolDisplay(n.tool_id || "");
+          const ml = getModelDisplay(n.tool_id || "", n.model_id || "");
+          midHtml = `
+            <div class="node-pickers">
+              <button type="button" class="mini-dd" data-card-tool="${esc(n.id)}" title="Select Runner">
+                <span class="mini-dd-txt"><span class="pop-dot ${td.dot}"></span><span>${esc(td.label)}</span></span>${CHEV_SVG}
+              </button>
+              <button type="button" class="mini-dd" data-card-model="${esc(n.id)}" title="Select Model">
+                <span class="mini-dd-txt"><span>${esc(ml)}</span></span>${CHEV_SVG}
+              </button>
+            </div>`;
+        }
+
+        const iconKey = isScript && nType === "agent" ? "script" : nType;
+        const stCls = isRun ? "running" : (st === "done" ? "done" : (isErr ? "error" : ""));
+        const previewTxt = isScript
+          ? (n.script_command || n.status_text || "Configure shell/Python script...")
+          : (nType === "timer"
+              ? (st === "waiting_timer" ? (n.status_text || "Waiting...") : (parseTimerSpecUi(n.system_prompt).note || n.status_text || "Scheduled trigger"))
+              : (n.status_text || n.last_preview || n.system_prompt || "Ready"));
+        const footLeft = isDeterministic
+          ? (nType === "timer" ? "schedule" : (isScript ? "script" : nType))
+          : `ctx ${fmtTok(n.tokens_used)} · tot ${fmtTok(n.tokens_total)}`;
+
+        card.innerHTML = `
+          <div class="port in" data-port-in="${esc(n.id)}" title="Input port"></div>
+          <div class="port out ${ui.wiringFrom === n.id ? "wiring" : ""}" data-port-out="${esc(n.id)}" title="Click to wire edge"></div>
+          <div class="node-head">
+            <div class="node-title-wrap">
+              <span class="node-ic">${NODE_ICONS[iconKey] || NODE_ICONS.agent}</span>
+              <div class="node-title">${esc(n.title || n.id)}</div>
+            </div>
+            <span class="status-pill ${stCls}">${esc(n.status || "idle")}</span>
+          </div>
+          <div class="node-meta">
+            <span class="tag type-tag">${esc(n.type || "agent")}</span>
+            ${n.branch_tag ? `<span class="tag">${esc(n.branch_tag)}</span>` : ""}
+          </div>
+          ${midHtml}
+          ${gHtml}
+          <div class="node-preview ${isScript ? "mono" : ""}">${esc(previewTxt)}</div>
+          <div class="node-foot">
+            <span>${esc(footLeft)}</span>
+            <span>${n.message_count || 0} msg</span>
+          </div>
+        `;
+
+        card.addEventListener("pointerdown", (ev) => {
+          if (ev.target.closest(".port, button")) return;
+          ev.stopPropagation();
+          closePopover();
+          if (ev.ctrlKey || ev.metaKey || ev.shiftKey) {
+            if (ui.multiSelected.has(n.id)) ui.multiSelected.delete(n.id);
+            else ui.multiSelected.add(n.id);
+            ui.selectedNodeId = n.id;
+            updateMultiBar();
+            document.querySelectorAll(".node-card").forEach((c) => {
+              c.classList.toggle("selected", c.dataset.nodeId === ui.selectedNodeId);
+              c.classList.toggle("multi-selected", ui.multiSelected.has(c.dataset.nodeId));
+            });
+            renderDrawer();
+            return;
+          }
+          if (ui.multiSelected.size && !ui.multiSelected.has(n.id)) {
+            ui.multiSelected.clear();
+            updateMultiBar();
+          }
+          ui.selectedNodeId = n.id;
+          ui.dragging = {
+            id: n.id, el: card,
+            startX: ev.clientX, startY: ev.clientY,
+            origX: Number(n.x || 0), origY: Number(n.y || 0),
+            moved: false
+          };
+          renderDrawer();
+          if (ui.activeTab === "chat") loadNodeDetail(n.id);
+          document.querySelectorAll(".node-card").forEach((c) => {
+            c.classList.toggle("selected", c.dataset.nodeId === n.id);
+            c.classList.toggle("multi-selected", ui.multiSelected.has(c.dataset.nodeId));
+          });
+        });
+
+        if (nType === "lead") {
+          card.addEventListener("dblclick", (ev) => {
+            if (ev.target.closest(".port, button")) return;
+            ev.stopPropagation();
+            if (ui.activeGroupId !== n.id) enterGroup(n.id);
+          });
+        }
+        const openGrpBtn = card.querySelector("[data-open-group]");
+        if (openGrpBtn) {
+          openGrpBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            if (ui.activeGroupId !== n.id) enterGroup(n.id);
+          });
+        }
+
+        const cToolBtn = card.querySelector("[data-card-tool]");
+        const cModelBtn = card.querySelector("[data-card-model]");
+        if (cToolBtn) {
+          cToolBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            openRunnerPopover(cToolBtn, n.tool_id || "", async (newTool) => {
+              const tObj = getToolById(newTool);
+              const isSc = newTool.toLowerCase() === "script";
+              const firstModel = isSc
+                ? "deterministic"
+                : (tObj?.default_model_id || (Array.isArray(tObj?.models) && tObj.models[0] ? (tObj.models[0].id || tObj.models[0]) : ""));
+              const res = await api("/api/acp/node/update", "POST", { node_id: n.id, tool_id: newTool, model_id: firstModel });
+              toast(res.ok ? `Runner: ${tObj?.short_name || newTool || "Auto"}` : (res.error || "Update failed"));
+              await fetchStateOnce();
+              if (ui.selectedNodeId === n.id) renderDrawer();
+            });
+          });
+        }
+        if (cModelBtn) {
+          cModelBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            openModelPopover(cModelBtn, n.tool_id || "", n.model_id || "", async (newModel) => {
+              const res = await api("/api/acp/node/update", "POST", { node_id: n.id, model_id: newModel });
+              toast(res.ok ? `Model: ${newModel}` : (res.error || "Update failed"));
+              await fetchStateOnce();
+              if (ui.selectedNodeId === n.id) renderDrawer();
+            });
+          });
+        }
+
+        card.querySelector("[data-port-out]").addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          ui.wiringFrom = (ui.wiringFrom === n.id) ? "" : n.id;
+          toast(ui.wiringFrom ? `Wiring from ${n.title} — click target input port` : "Wiring cancelled");
+          renderGraph();
+        });
+        card.querySelector("[data-port-in]").addEventListener("click", async (ev) => {
+          ev.stopPropagation();
+          if (!ui.wiringFrom || ui.wiringFrom === n.id) return;
+          const fromId = ui.wiringFrom;
+          ui.wiringFrom = "";
+          const res = await api("/api/acp/edge/connect", "POST", { from_node: fromId, from_port: "out", to_node: n.id, to_port: "in" });
+          toast(res.ok ? "Edge connected" : (res.error || "Edge connect failed"));
+          await fetchStateOnce();
+        });
+
+        layer.appendChild(card);
+      }
+      renderEdges();
+    }
+
+    async function loadNodeDetail(nid) {
+      if (!nid) return;
+      const wid = ui.state?.active_workflow_id || "";
+      ui.nodeDetail = await api(`/api/acp/node/${encodeURIComponent(nid)}?workflow_id=${encodeURIComponent(wid)}`);
+      if (ui.activeTab === "chat") renderDrawer();
+    }
+    async function loadMcpServers() {
+      const [res, info] = await Promise.all([
+        api("/api/acp/mcp-servers"),
+        api("/api/acp/mcp-info").catch(() => null)
+      ]);
+      ui.mcpServers = res.servers || [];
+      if (info && info.ok) ui.mcpInfo = info;
+      if (ui.activeTab === "mcp") renderDrawer();
+    }
+    async function loadLlmRunners() {
+      const res = await api("/api/acp/llm-runners");
+      ui.llmRunners = res.runners || res.items || [];
+      if (ui.activeTab === "models") renderDrawer();
+    }
+
+    // ── Type-Aware Inspector Drawer ──
+    function renderNodeInspector(body, node) {
+      const nType = String(node.type || "agent").toLowerCase();
+
+      // 1. PURE DETERMINISTIC TIMER INSPECTOR ("set time only" — 0 AI tokens, 0 model pickers!)
+      if (nType === "timer") {
+        const parsed = parseTimerSpecUi(node.system_prompt);
+        let tMode = parsed.mode;
+        let tAutoRestart = Boolean(node.auto_restart);
+        let tEnabled = node.enabled !== false;
+
+        const delayPresets = ["30s", "5m", "15m", "30m", "1h", "6h", "24h"];
+        const clockPresets = ["08:00", "12:00", "19:00", "21:00"];
+
+        body.innerHTML = `
+          <div class="mode-banner">
+            <span>⏱ Timer Schedule</span>
+            <span class="sub">DETERMINISTIC</span>
+          </div>
+          <div class="field"><label>Title</label><input id="edTitle" value="${esc(node.title || "")}" /></div>
+          <div class="field">
+            <label>Schedule Mode</label>
+            <div class="seg-group">
+              <button type="button" class="seg-btn ok ${tMode === "delay" ? "active" : ""}" id="tmModeDelay">Countdown (delay=)</button>
+              <button type="button" class="seg-btn ok ${tMode === "at" ? "active" : ""}" id="tmModeAt">Daily Clock (at=HH:MM)</button>
+            </div>
+          </div>
+          <div class="field" id="tmDelayWrap" style="display:${tMode === "delay" ? "block" : "none"};">
+            <label>Countdown Duration (e.g. 45s, 30m, 1h30m, 2d)</label>
+            <input id="tmDelayVal" value="${esc(tMode === "delay" ? parsed.value : "30m")}" placeholder="30m" />
+            <div class="chip-row" id="tmDelayChips">${delayPresets.map((p) => `<button type="button" class="chip ${tMode === "delay" && parsed.value === p ? "active" : ""}" data-preset="${p}">${p}</button>`).join("")}</div>
+          </div>
+          <div class="field" id="tmAtWrap" style="display:${tMode === "at" ? "block" : "none"};">
+            <label>Daily Trigger Time (Local 24h Clock)</label>
+            <input id="tmAtVal" type="time" value="${esc(tMode === "at" ? parsed.value : "09:00")}" />
+            <div class="chip-row" id="tmAtChips">${clockPresets.map((p) => `<button type="button" class="chip ${tMode === "at" && parsed.value === p ? "active" : ""}" data-preset="${p}">${p}</button>`).join("")}</div>
+          </div>
+          <div class="field">
+            <label>Trigger Note / Payload (optional)</label>
+            <input id="tmNote" value="${esc(parsed.note || "")}" placeholder="e.g. Run nightly check" />
+          </div>
+          <div class="field">
+            <label>Compiled Timer Spec</label>
+            <div class="spec-preview" id="tmSpecPreview">${esc(compileTimerSpec(tMode, tMode === "at" ? (parsed.mode === "at" ? parsed.value : "09:00") : (parsed.mode === "delay" ? parsed.value : "30m"), parsed.note))}</div>
+          </div>
+          <div class="switch-row" id="swAutoRestart">
+            <div class="switch-meta">
+              <span class="switch-title">Auto-restart (unless-stopped)</span>
+              <span class="switch-sub">Re-arm next cycle automatically & resume after reboot</span>
+            </div>
+            <div class="toggle-pill ${tAutoRestart ? "on" : ""}" id="pillAutoRestart"></div>
+          </div>
+          <div class="switch-row" id="swTimerEnabled">
+            <div class="switch-meta">
+              <span class="switch-title">Timer Enabled</span>
+              <span class="switch-sub">Disable to disarm countdown immediately</span>
+            </div>
+            <div class="toggle-pill ${tEnabled ? "on" : ""}" id="pillTimerEnabled"></div>
+          </div>
+          <div class="field"><label>Branch Tag</label><input id="edBranch" value="${esc(node.branch_tag || "")}" placeholder="SCHEDULER" /></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-accent" id="btnSaveTimer">Save Timer</button>
+            <button type="button" class="btn btn-ok" id="btnArmTimer">Start Timer</button>
+            <button type="button" class="btn btn-danger" id="btnDelNode">Delete</button>
+          </div>
+        `;
+
+        const refreshSpec = () => {
+          const val = tMode === "at" ? $("tmAtVal").value : $("tmDelayVal").value;
+          $("tmSpecPreview").textContent = compileTimerSpec(tMode, val, $("tmNote").value);
+        };
+        const setMode = (m) => {
+          tMode = m;
+          $("tmModeDelay").classList.toggle("active", m === "delay");
+          $("tmModeAt").classList.toggle("active", m === "at");
+          $("tmDelayWrap").style.display = m === "delay" ? "block" : "none";
+          $("tmAtWrap").style.display = m === "at" ? "block" : "none";
+          refreshSpec();
+        };
+        $("tmModeDelay").onclick = () => setMode("delay");
+        $("tmModeAt").onclick = () => setMode("at");
+        $("tmDelayVal").oninput = refreshSpec;
+        $("tmAtVal").oninput = refreshSpec;
+        $("tmNote").oninput = refreshSpec;
+        body.querySelectorAll("#tmDelayChips .chip").forEach((c) => {
+          c.onclick = () => {
+            $("tmDelayVal").value = c.dataset.preset;
+            body.querySelectorAll("#tmDelayChips .chip").forEach((x) => x.classList.toggle("active", x === c));
+            refreshSpec();
+          };
+        });
+        body.querySelectorAll("#tmAtChips .chip").forEach((c) => {
+          c.onclick = () => {
+            $("tmAtVal").value = c.dataset.preset;
+            body.querySelectorAll("#tmAtChips .chip").forEach((x) => x.classList.toggle("active", x === c));
+            refreshSpec();
+          };
+        });
+        $("swAutoRestart").onclick = () => {
+          tAutoRestart = !tAutoRestart;
+          $("pillAutoRestart").classList.toggle("on", tAutoRestart);
+        };
+        $("swTimerEnabled").onclick = () => {
+          tEnabled = !tEnabled;
+          $("pillTimerEnabled").classList.toggle("on", tEnabled);
+        };
+        const saveTimer = async () => {
+          const val = tMode === "at" ? $("tmAtVal").value : $("tmDelayVal").value;
+          const compiled = compileTimerSpec(tMode, val, $("tmNote").value);
+          return await api("/api/acp/node/update", "POST", {
+            node_id: node.id,
+            title: $("edTitle").value,
+            branch_tag: $("edBranch").value,
+            tool_id: "",
+            model_id: "",
+            system_prompt: compiled,
+            auto_restart: tAutoRestart,
+            enabled: tEnabled
+          });
+        };
+        $("btnSaveTimer").onclick = async () => {
+          const res = await saveTimer();
+          toast(res.ok ? "Timer saved" : (res.error || "Save failed"));
+          await fetchStateOnce();
+          renderDrawer();
+        };
+        $("btnArmTimer").onclick = async () => {
+          await saveTimer();
+          const wid = ui.state?.active_workflow_id || "";
+          const res = await api("/api/acp/run", "POST", {
+            task: `Arm Timer ${node.title || node.id}`,
+            workflow_id: wid,
+            node_id: node.id,
+            force_dispatch: true,
+            background_timer: true
+          });
+          toast(res.ok ? "Timer armed & counting down" : (res.error || "Start failed"));
+          await fetchStateOnce();
+        };
+        $("btnDelNode").onclick = async () => {
+          const res = await api("/api/acp/node/delete", "POST", { node_id: node.id });
+          if (res.ok) ui.selectedNodeId = "";
+          toast(res.ok ? "Timer deleted" : (res.error || "Delete failed"));
+          await fetchStateOnce();
+          renderDrawer();
+        };
+        return;
+      }
+
+      // 2. HUMAN GATE INSPECTOR
+      if (nType === "gate") {
+        let gMode = String(node.gate_mode || "inherit").toLowerCase();
+        body.innerHTML = `
+          <div class="mode-banner accent"><span>✋ Human Approval Gate</span><span class="sub">MANUAL</span></div>
+          <div class="field"><label>Title</label><input id="edTitle" value="${esc(node.title || "")}" /></div>
+          <div class="field">
+            <label>Gate Behavior</label>
+            <div class="seg-group">
+              <button type="button" class="seg-btn ${gMode === "inherit" ? "active" : ""}" data-gm="inherit">Inherit</button>
+              <button type="button" class="seg-btn ${gMode === "human" ? "active" : ""}" data-gm="human">Human Pause</button>
+              <button type="button" class="seg-btn ${gMode === "auto" ? "active" : ""}" data-gm="auto">Auto Pass</button>
+            </div>
+          </div>
+          <div class="field"><label>Branch Tag</label><input id="edBranch" value="${esc(node.branch_tag || "")}" /></div>
+          <div class="field"><label>Approval Checklist / Note</label><textarea id="edPrompt">${esc(node.system_prompt || "")}</textarea></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-accent" id="btnSaveGate">Save Gate</button>
+            <button type="button" class="btn btn-danger" id="btnDelNode">Delete</button>
+          </div>
+        `;
+        body.querySelectorAll("[data-gm]").forEach((b) => {
+          b.onclick = () => {
+            gMode = b.dataset.gm;
+            body.querySelectorAll("[data-gm]").forEach((x) => x.classList.toggle("active", x === b));
+          };
+        });
+        $("btnSaveGate").onclick = async () => {
+          const res = await api("/api/acp/node/update", "POST", {
+            node_id: node.id,
+            title: $("edTitle").value,
+            gate_mode: gMode,
+            branch_tag: $("edBranch").value,
+            tool_id: "",
+            model_id: "",
+            system_prompt: $("edPrompt").value
+          });
+          toast(res.ok ? "Gate saved" : (res.error || "Save failed"));
+          await fetchStateOnce();
+        };
+        $("btnDelNode").onclick = async () => {
+          const res = await api("/api/acp/node/delete", "POST", { node_id: node.id });
+          if (res.ok) ui.selectedNodeId = "";
+          toast(res.ok ? "Gate deleted" : (res.error || "Delete failed"));
+          await fetchStateOnce();
+          renderDrawer();
+        };
+        return;
+      }
+
+      // 3. TOOL / OUTPUT DETERMINISTIC INSPECTOR
+      if (nType === "tool" || nType === "output") {
+        const isTool = nType === "tool";
+        const tmStr = Array.isArray(node.tool_match) ? node.tool_match.join(", ") : "";
+        body.innerHTML = `
+          <div class="mode-banner blue"><span>${isTool ? "🔧 Tool / MCP Attachment" : "✓ Final Output Collector"}</span><span class="sub">LOCAL</span></div>
+          <div class="field"><label>Title</label><input id="edTitle" value="${esc(node.title || "")}" /></div>
+          ${isTool ? `<div class="field"><label>Tool Match Keywords (comma-separated)</label><input id="edToolMatch" value="${esc(tmStr)}" placeholder="playwright, pytest, docker" /></div>` : ""}
+          <div class="field"><label>Branch Tag</label><input id="edBranch" value="${esc(node.branch_tag || "")}" /></div>
+          <div class="field"><label>${isTool ? "Usage Guidelines" : "Output Summary Instructions"}</label><textarea id="edPrompt">${esc(node.system_prompt || "")}</textarea></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-accent" id="btnSaveSimple">Save Node</button>
+            <button type="button" class="btn btn-danger" id="btnDelNode">Delete</button>
+          </div>
+        `;
+        $("btnSaveSimple").onclick = async () => {
+          const payload = {
+            node_id: node.id,
+            title: $("edTitle").value,
+            branch_tag: $("edBranch").value,
+            tool_id: "",
+            model_id: "",
+            system_prompt: $("edPrompt").value
+          };
+          if (isTool && $("edToolMatch")) payload.tool_match = $("edToolMatch").value;
+          const res = await api("/api/acp/node/update", "POST", payload);
+          toast(res.ok ? "Node saved" : (res.error || "Save failed"));
+          await fetchStateOnce();
+        };
+        $("btnDelNode").onclick = async () => {
+          const res = await api("/api/acp/node/delete", "POST", { node_id: node.id });
+          if (res.ok) ui.selectedNodeId = "";
+          toast(res.ok ? "Node deleted" : (res.error || "Delete failed"));
+          await fetchStateOnce();
+          renderDrawer();
+        };
+        return;
+      }
+
+      // 4. SCRIPT OR AI RUNNER INSPECTOR (build, agent, lead, review, trigger, image, api, custom)
+      let edToolVal = String(node.tool_id || "");
+      let edModelVal = String(node.model_id || "");
+      const isSc = () => edToolVal.toLowerCase() === "script";
+
+      const renderRunnerFields = () => {
+        const sc = isSc();
+        const td = getToolDisplay(edToolVal);
+        const ml = getModelDisplay(edToolVal, edModelVal);
+        body.innerHTML = `
+          ${sc ? `<div class="mode-banner"><span>⌘ Pure Script Node</span><span class="sub">SHELL / PYTHON</span></div>` : ""}
+          <div class="field"><label>Title</label><input id="edTitle" value="${esc(node.title || "")}" /></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div class="field">
+              <label>Runner</label>
+              <button type="button" class="field-dd" id="edToolBtn">
+                <span class="field-dd-val"><span class="pop-dot ${sc ? "ready" : td.dot}"></span><span>${esc(td.label)}</span></span>${CHEV_SVG}
+              </button>
+            </div>
+            ${sc ? `
+            <div class="field">
+              <label>Timeout (sec)</label>
+              <input id="edScriptTimeout" type="number" min="1" max="3600" value="${Number(node.script_timeout_sec || 300)}" />
+            </div>` : `
+            <div class="field">
+              <label>Model</label>
+              <button type="button" class="field-dd" id="edModelBtn">
+                <span class="field-dd-val"><span>${esc(ml)}</span></span>${CHEV_SVG}
+              </button>
+            </div>`}
+          </div>
+          ${sc ? `
+          <div class="field">
+            <label>Script Command (Shell / Python)</label>
+            <textarea id="edScriptCmd" style="min-height:112px;" placeholder="python -c &quot;print('ok')&quot;">${esc(node.script_command || "")}</textarea>
+          </div>` : ""}
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div class="field"><label>Branch Tag</label><input id="edBranch" value="${esc(node.branch_tag || "")}" /></div>
+            <div class="field"><label>Working Directory</label><input id="edCwd" value="${esc(node.cwd || "")}" placeholder="." /></div>
+          </div>
+          <div class="field">
+            <label>${sc ? "Notes / Description" : "System Prompt"}</label>
+            <textarea id="edPrompt" style="${sc ? "min-height:62px;" : ""}">${esc(node.system_prompt || "")}</textarea>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-accent" id="btnSaveNode">${sc ? "Save Script" : "Save Node"}</button>
+            ${sc ? `<button type="button" class="btn btn-ok" id="btnRunSingleNode">Run Script</button>` : `<button type="button" class="btn" id="btnResetNode">Reset Ctx (0)</button>`}
+            <button type="button" class="btn btn-danger" id="btnDelNode">Delete</button>
+          </div>
+          ${node.rolling_context ? `<div class="msg-item"><div class="msg-role">Rolling Context (Compacted)</div>${esc(node.rolling_context)}</div>` : ""}
+        `;
+
+        $("edToolBtn").onclick = () => {
+          openRunnerPopover($("edToolBtn"), edToolVal, (picked) => {
+            node.title = $("edTitle").value;
+            node.branch_tag = $("edBranch").value;
+            node.cwd = $("edCwd").value;
+            node.system_prompt = $("edPrompt").value;
+            if ($("edScriptCmd")) node.script_command = $("edScriptCmd").value;
+            edToolVal = picked;
+            if (picked.toLowerCase() === "script") {
+              edModelVal = "deterministic";
+            } else {
+              const tObj = getToolById(picked);
+              edModelVal = tObj?.default_model_id || (Array.isArray(tObj?.models) && tObj.models[0] ? (tObj.models[0].id || tObj.models[0]) : "");
+            }
+            renderRunnerFields();
+          });
+        };
+
+        if ($("edModelBtn")) {
+          $("edModelBtn").onclick = () => {
+            openModelPopover($("edModelBtn"), edToolVal, edModelVal, (picked) => {
+              edModelVal = picked;
+              $("edModelBtn").querySelector(".field-dd-val span").textContent = getModelDisplay(edToolVal, edModelVal);
+            });
+          };
+        }
+
+        const saveCurrent = async () => {
+          const payload = {
+            node_id: node.id,
+            title: $("edTitle").value,
+            tool_id: edToolVal,
+            model_id: isSc() ? "deterministic" : edModelVal,
+            branch_tag: $("edBranch").value,
+            cwd: $("edCwd").value,
+            system_prompt: $("edPrompt").value
+          };
+          if ($("edScriptCmd")) payload.script_command = $("edScriptCmd").value;
+          if ($("edScriptTimeout")) payload.script_timeout_sec = parseInt($("edScriptTimeout").value, 10) || 300;
+          return await api("/api/acp/node/update", "POST", payload);
+        };
+
+        $("btnSaveNode").onclick = async () => {
+          const res = await saveCurrent();
+          toast(res.ok ? "Node saved" : (res.error || "Save failed"));
+          await fetchStateOnce();
+          renderDrawer();
+        };
+        if ($("btnRunSingleNode")) {
+          $("btnRunSingleNode").onclick = async () => {
+            await saveCurrent();
+            const wid = ui.state?.active_workflow_id || "";
+            const res = await api("/api/acp/run", "POST", { task: `Run ${node.title || node.id}`, workflow_id: wid, node_id: node.id, force_dispatch: true });
+            toast(res.ok ? `Running ${node.title}` : (res.error || "Run failed"));
+            await fetchStateOnce();
+          };
+        }
+        if ($("btnResetNode")) {
+          $("btnResetNode").onclick = async () => {
+            const res = await api("/api/acp/node/reset", "POST", { node_id: node.id });
+            toast(res.ok ? "Node session reset (ctx = 0)" : (res.error || "Reset failed"));
+            await fetchStateOnce();
+          };
+        }
+        $("btnDelNode").onclick = async () => {
+          const res = await api("/api/acp/node/delete", "POST", { node_id: node.id });
+          if (res.ok) ui.selectedNodeId = "";
+          toast(res.ok ? "Node deleted" : (res.error || "Delete failed"));
+          await fetchStateOnce();
+          renderDrawer();
+        };
+      };
+
+      renderRunnerFields();
+    }
+
+    function mountInspectorGroupControl(body, node) {
+      if (!node || String(node.type || "").toLowerCase() === "trigger") return;
+      const wf = ui.state?.workflow;
+      const byId = new Map((wf?.nodes || []).map((n) => [n.id, n]));
+      const curGid = String(node.group_id || "").trim();
+      const parentLead = curGid ? byId.get(curGid) : null;
+      const lbl = parentLead ? (parentLead.title || parentLead.id) : "Root Canvas (No Group)";
+
+      const wrap = document.createElement("div");
+      wrap.style.borderTop = "1px solid var(--glass-border)";
+      wrap.style.paddingTop = "10px";
+      wrap.style.marginTop = "2px";
+      wrap.style.display = "flex";
+      wrap.style.flexDirection = "column";
+      wrap.style.gap = "8px";
+      wrap.innerHTML = `
+        <div class="field">
+          <label>Parent Group (Branch Lead)</label>
+          <button type="button" class="field-dd" id="edParentGroupBtn">
+            <span class="field-dd-val"><span class="pop-dot ${parentLead ? "ready" : ""}"></span><span>${esc(lbl)}</span></span>${CHEV_SVG}
+          </button>
+        </div>
+        ${node.type === "lead" ? `<button type="button" class="btn btn-soft-accent" id="btnInspOpenGroup">Open Group Canvas →</button>` : ""}
+      `;
+      body.appendChild(wrap);
+      const grpBtn = wrap.querySelector("#edParentGroupBtn");
+      grpBtn.onclick = () => {
+        openGroupPickerPopover(grpBtn, curGid, new Set([node.id]), async (pickedGid) => {
+          const res = await api("/api/acp/node/update", "POST", { node_id: node.id, group_id: pickedGid || "" });
+          toast(res.ok ? (pickedGid ? "Assigned to group" : "Moved to Root Canvas") : (res.error || "Group update failed"));
+          await fetchStateOnce();
+          renderDrawer();
+        });
+      };
+      const openBtn = wrap.querySelector("#btnInspOpenGroup");
+      if (openBtn) openBtn.onclick = () => enterGroup(node.id);
+    }
+
+    function renderDrawer() {
+      document.querySelectorAll(".dtab").forEach((b) => b.classList.toggle("active", b.dataset.tab === ui.activeTab));
+      const body = $("drawerBody");
+      const wf = ui.state?.workflow;
+      const node = (wf?.nodes || []).find((n) => n.id === ui.selectedNodeId);
+
+      if (ui.activeTab === "node") {
+        if (!node) {
+          body.innerHTML = `<div style="color:var(--muted);font-size:12.5px;line-height:1.55;">Click any node to inspect or edit it.<br/><br/>Tip: <b>Ctrl+Click</b> (or <b>Shift+Drag</b> on canvas) to select multiple nodes and group them into a Branch Lead.</div>`;
+          return;
+        }
+        renderNodeInspector(body, node);
+        mountInspectorGroupControl(body, node);
+      } else if (ui.activeTab === "chat") {
+        if (!node) {
+          body.innerHTML = `<div style="color:var(--muted);font-size:12.5px;">Select a node to inspect its conversation & output.</div>`;
+          return;
+        }
+        const msgs = ui.nodeDetail?.node?.messages || ui.nodeDetail?.messages || [];
+        let html = `<div style="font-size:12px;font-weight:700;color:var(--accent);">${esc(node.title || node.id)} (${msgs.length} messages)</div>`;
+        if (!msgs.length) {
+          html += `<div style="color:var(--muted);font-size:12px;">No messages yet. Run the workflow or send a message below.</div>`;
+        } else {
+          for (const m of msgs.slice(-25)) {
+            html += `<div class="msg-item"><div class="msg-role">${esc(m.role || "assistant")}</div>${esc(m.text || "")}</div>`;
+          }
+        }
+        html += `
+          <div style="display:flex;gap:6px;margin-top:auto;">
+            <input id="nodeChatInput" placeholder="Message this node..." style="flex:1;background:rgba(128,128,128,.12);border:1px solid var(--glass-border);border-radius:10px;padding:8px 10px;font-size:12px;" />
+            <button type="button" class="btn btn-accent" id="btnSendNodeMsg">Send</button>
+          </div>`;
+        body.innerHTML = html;
+        $("btnSendNodeMsg").onclick = async () => {
+          const txt = $("nodeChatInput").value.trim();
+          if (!txt) return;
+          $("nodeChatInput").value = "";
+          await api("/api/acp/node/message", "POST", { node_id: node.id, text: txt, workflow_id: ui.state?.active_workflow_id || "" });
+          toast("Message sent to node");
+          setTimeout(() => loadNodeDetail(node.id), 600);
+        };
+      } else if (ui.activeTab === "log") {
+        const tl = ui.state?.timeline || [];
+        if (!tl.length) {
+          body.innerHTML = `<div style="color:var(--muted);font-size:12px;">No execution events yet.</div>`;
+          return;
+        }
+        body.innerHTML = tl.slice(-40).reverse().map((ev) =>
+          `<div class="log-row"><b>${esc(ev.title || ev.kind || "event")}</b><div style="color:var(--muted);margin-top:2px;">${esc(ev.detail || ev.text || "")}</div></div>`
+        ).join("");
+      } else if (ui.activeTab === "models") {
+        const tools = getToolsList();
+        const providers = [
+          { id: "ollama", label: "Ollama (Local)" },
+          { id: "lmstudio", label: "LM Studio" },
+          { id: "openai", label: "OpenAI" },
+          { id: "gemini", label: "Gemini" },
+          { id: "anthropic", label: "Anthropic" },
+          { id: "openrouter", label: "OpenRouter" }
+        ];
+        let html = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span style="font-size:12px;font-weight:700;color:var(--accent);">Auto-Discovered Runners</span>
+            <button type="button" class="btn btn-accent" id="btnScanTools" style="padding:5px 10px;">Scan CLIs & Ollama</button>
+          </div>`;
+        for (const t of tools) {
+          const mods = Array.isArray(t.models) ? t.models : [];
+          const badge = t.ready ? `<span class="status-pill done">Ready</span>` : (t.installed ? `<span class="status-pill running">Installed</span>` : `<span class="status-pill">Not found</span>`);
+          html += `<div class="log-row"><div style="display:flex;justify-content:space-between;align-items:center;"><b>${esc(t.short_name || t.name || t.id)}</b>${badge}</div><div style="color:var(--muted);margin-top:3px;font-size:11px;">${mods.length} models · ${esc(t.id)}</div></div>`;
+        }
+        html += `
+          <div style="border-top:1px solid var(--glass-border);padding-top:10px;margin-top:4px;font-size:12px;font-weight:700;color:var(--accent);">Add API / Local LLM Runner</div>
+          <div class="field"><label>Name</label><input id="llmName" placeholder="Ollama Local / OpenAI / Gemini" /></div>
+          <div class="field">
+            <label>Provider</label>
+            <div class="chip-row" id="llmProvChips">
+              ${providers.map((p) => `<button type="button" class="chip ${ui.llmProvider === p.id ? "active" : ""}" data-prov="${p.id}">${esc(p.label)}</button>`).join("")}
+            </div>
+          </div>
+          <div class="field"><label>Model ID</label><input id="llmModel" placeholder="e.g. qwen3:8b / gpt-4.1 / gemini-2.5-pro" /></div>
+          <div class="field"><label>API Key (leave blank for Ollama / LM Studio)</label><input id="llmKey" type="password" placeholder="sk-... or AIza..." /></div>
+          <button type="button" class="btn btn-accent" id="btnAddLlm">Save LLM Runner</button>`;
+        body.innerHTML = html;
+        body.querySelectorAll("#llmProvChips .chip").forEach((c) => {
+          c.onclick = () => {
+            ui.llmProvider = c.dataset.prov;
+            body.querySelectorAll("#llmProvChips .chip").forEach((x) => x.classList.toggle("active", x === c));
+          };
+        });
+        $("btnScanTools").onclick = async () => {
+          toast("Scanning installed CLIs & local models...");
+          const res = await api("/api/acp/tools/refresh", "POST", {});
+          if (res.state) applyState(res.state);
+          else await fetchStateOnce();
+          renderDrawer();
+          toast(`Found ${(res.tools || []).filter((x) => x.ready || x.installed).length} installed tools`);
+        };
+        $("btnAddLlm").onclick = async () => {
+          const name = $("llmName").value.trim();
+          const model = $("llmModel").value.trim();
+          const api_key = $("llmKey").value.trim();
+          if (!name || !model) return toast("Name and Model ID are required");
+          const res = await api("/api/acp/llm-runners", "POST", { name, provider: ui.llmProvider, model, api_key });
+          toast(res.ok ? "LLM runner saved" : (res.error || "Save failed"));
+          await fetchStateOnce();
+          renderDrawer();
+        };
+      } else if (ui.activeTab === "mcp") {
+        const info = ui.mcpInfo || {
+          mcp_http_url: `${window.location.origin}/mcp`,
+          tool_count: 18,
+          claude_code_http_cmd: `claude mcp add --transport http heydani-agent-studio ${window.location.origin}/mcp`,
+          claude_code_stdio_cmd: `claude mcp add heydani-agent-studio -- python -m agent_studio mcp --url ${window.location.origin}`,
+          claude_desktop_json: JSON.stringify({ mcpServers: { "heydani-agent-studio": { command: "python", args: ["-m", "agent_studio", "mcp", "--url", window.location.origin] } } }, null, 2)
+        };
+        const copyClip = async (txt, label) => {
+          try {
+            await navigator.clipboard.writeText(txt);
+            toast(`Copied ${label}`);
+          } catch (_e) {
+            prompt(`Copy ${label}:`, txt);
+          }
+        };
+        let html = `
+          <div class="mode-banner">
+            <span>● Built-in MCP Server</span>
+            <span class="sub">${info.tool_count || 18} TOOLS · /mcp</span>
+          </div>
+          <div style="font-size:11.5px;color:var(--muted);line-height:1.45;">
+            Let <b>Claude Code</b>, <b>Claude Desktop</b>, <b>Cursor</b>, or <b>Codex</b> create, group, wire, run, and inspect nodes live on this canvas:
+          </div>
+          <div class="spec-preview" style="font-size:10.8px;">${esc(info.claude_code_http_cmd)}</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-soft-accent" id="btnCopyClaudeHttp" style="padding:5px 10px;">Copy Claude HTTP</button>
+            <button type="button" class="btn" id="btnCopyClaudeStdio" style="padding:5px 10px;">Copy Claude stdio</button>
+            <button type="button" class="btn" id="btnCopyClaudeDesk" style="padding:5px 10px;">Copy Desktop JSON</button>
+          </div>
+          <div style="border-top:1px solid var(--glass-border);padding-top:10px;margin-top:4px;font-size:12px;font-weight:700;color:var(--accent);">External MCP Servers (For Your Nodes)</div>`;
+        if (!ui.mcpServers.length) {
+          html += `<div style="font-size:11.5px;color:var(--muted);">No external MCP servers added yet.</div>`;
+        }
+        for (const s of ui.mcpServers) {
+          html += `<div class="log-row"><b>${esc(s.name || s.id)}</b> <span class="tag">${esc(s.transport || "stdio")}</span><div style="color:var(--muted);margin-top:3px;">${esc(s.command || s.url || "")}</div></div>`;
+        }
+        html += `
+          <div class="field"><label>Server Name</label><input id="mcpName" placeholder="my-mcp-server" /></div>
+          <div class="field">
+            <label>Transport</label>
+            <div class="seg-group">
+              <button type="button" class="seg-btn ${ui.mcpTransport === "stdio" ? "active" : ""}" data-mcpt="stdio">stdio</button>
+              <button type="button" class="seg-btn ${ui.mcpTransport === "http" ? "active" : ""}" data-mcpt="http">Streamable HTTP</button>
+            </div>
+          </div>
+          <div class="field"><label>Command or URL</label><input id="mcpCmd" placeholder="npx -y @modelcontextprotocol/server-filesystem ." /></div>
+          <button type="button" class="btn btn-accent" id="btnAddMcp">Add MCP Server</button>`;
+        body.innerHTML = html;
+        $("btnCopyClaudeHttp").onclick = () => copyClip(info.claude_code_http_cmd, "Claude Code HTTP command");
+        $("btnCopyClaudeStdio").onclick = () => copyClip(info.claude_code_stdio_cmd, "Claude Code stdio command");
+        $("btnCopyClaudeDesk").onclick = () => copyClip(info.claude_desktop_json, "Claude Desktop JSON");
+        body.querySelectorAll("[data-mcpt]").forEach((b) => {
+          b.onclick = () => {
+            ui.mcpTransport = b.dataset.mcpt;
+            body.querySelectorAll("[data-mcpt]").forEach((x) => x.classList.toggle("active", x === b));
+          };
+        });
+        $("btnAddMcp").onclick = async () => {
+          const name = $("mcpName").value.trim();
+          const val = $("mcpCmd").value.trim();
+          if (!name || !val) return toast("Name and command/URL required");
+          const payload = ui.mcpTransport === "http"
+            ? { name, transport: "http", url: val }
+            : { name, transport: "stdio", command: val.split(/\s+/)[0], args: val.split(/\s+/).slice(1) };
+          const res = await api("/api/acp/mcp-servers", "POST", payload);
+          toast(res.ok ? "MCP server saved" : (res.error || "Save failed"));
+          await loadMcpServers();
+        };
+      }
+    }
+
+    function applyState(st) {
+      if (!st || !st.ok) return;
+      ui.state = st;
+      if (Number.isFinite(Number(st.seq))) ui.seq = Number(st.seq);
+      $("verPill").textContent = "v" + (st.core_version || "1.1.44");
+      const wf = st.workflow || {};
+      $("tokPill").textContent = `ctx ${fmtTok(wf.live_context_tokens)} · tot ${fmtTok(wf.total_tokens)}`;
+
+      const wfs = st.workflows || [];
+      const curWf = wfs.find((w) => w.id === st.active_workflow_id) || wfs[0];
+      $("wfMenuLabel").textContent = curWf ? `${curWf.name || curWf.id} (${curWf.node_count || 0})` : "No workflows";
+
+      const isRun = ["running", "awaiting_gate", "awaiting_permission"].includes(st.status);
+      $("btnStop").style.display = isRun ? "inline-flex" : "none";
+
+      const gates = st.pending_gates || [];
+      if (gates.length) {
+        const g = gates[0];
+        $("gateText").textContent = `Approval Gate: ${g.title || g.node_id || g.id}`;
+        $("gateBanner").classList.remove("hidden");
+        $("btnGateApprove").onclick = async () => { await api("/api/acp/gate/resolve", "POST", { gate_id: g.id, approved: true }); await fetchStateOnce(); };
+        $("btnGateReject").onclick = async () => { await api("/api/acp/gate/resolve", "POST", { gate_id: g.id, approved: false }); await fetchStateOnce(); };
+      } else {
+        $("gateBanner").classList.add("hidden");
+      }
+
+      renderGraph();
+      if (!ui.didFit && (wf.nodes || []).length) { ui.didFit = true; fitView(); }
+      if (ui.activeTab === "log") renderDrawer();
+      if (ui.activeTab === "chat" && ui.selectedNodeId) loadNodeDetail(ui.selectedNodeId);
+    }
+
+    async function fetchStateOnce() {
+      const wid = ui.state?.active_workflow_id || "";
+      const st = await api(`/api/acp/state?workflow_id=${encodeURIComponent(wid)}`);
+      applyState(st);
+    }
+
+    async function pollLoop() {
+      while (true) {
+        try {
+          const wid = ui.state?.active_workflow_id || "";
+          const st = await api(`/api/acp/state?since_seq=${ui.seq}&wait=8&workflow_id=${encodeURIComponent(wid)}`);
+          applyState(st);
+        } catch (_e) {
+          await new Promise((r) => setTimeout(r, 2000));
+        }
+      }
+    }
+
+    // Pan, Drag, Marquee Lasso & Zoom
+    $("viewport").addEventListener("pointerdown", (ev) => {
+      if (ev.target.closest(".node-card")) return;
+      closePopover();
+      if (ev.shiftKey) {
+        ui.marquee = { startX: ev.clientX, startY: ev.clientY, curX: ev.clientX, curY: ev.clientY };
+        const box = $("marqueeBox");
+        box.style.left = `${ev.clientX}px`;
+        box.style.top = `${ev.clientY}px`;
+        box.style.width = "0px";
+        box.style.height = "0px";
+        box.classList.remove("hidden");
+        return;
+      }
+      if (ui.multiSelected.size) {
+        ui.multiSelected.clear();
+        updateMultiBar();
+        document.querySelectorAll(".node-card.multi-selected").forEach((c) => c.classList.remove("multi-selected"));
+      }
+      ui.panning = { startX: ev.clientX, startY: ev.clientY, origPanX: ui.panX, origPanY: ui.panY };
+      $("viewport").classList.add("panning");
+    });
+    window.addEventListener("pointermove", (ev) => {
+      if (ui.marquee) {
+        ui.marquee.curX = ev.clientX;
+        ui.marquee.curY = ev.clientY;
+        const x1 = Math.min(ui.marquee.startX, ev.clientX);
+        const y1 = Math.min(ui.marquee.startY, ev.clientY);
+        const w = Math.abs(ev.clientX - ui.marquee.startX);
+        const h = Math.abs(ev.clientY - ui.marquee.startY);
+        const box = $("marqueeBox");
+        box.style.left = `${x1}px`; box.style.top = `${y1}px`;
+        box.style.width = `${w}px`; box.style.height = `${h}px`;
+        return;
+      }
+      if (ui.dragging) {
+        const dx = (ev.clientX - ui.dragging.startX) / ui.zoom;
+        const dy = (ev.clientY - ui.dragging.startY) / ui.zoom;
+        if (Math.hypot(dx, dy) > 3) ui.dragging.moved = true;
+        const nx = Math.round(ui.dragging.origX + dx);
+        const ny = Math.round(ui.dragging.origY + dy);
+        ui.dragging.curX = nx; ui.dragging.curY = ny;
+        ui.dragging.el.style.left = `${nx}px`;
+        ui.dragging.el.style.top = `${ny}px`;
+        const n = (ui.state?.workflow?.nodes || []).find((x) => x.id === ui.dragging.id);
+        if (n) { n.x = nx; n.y = ny; renderEdges(); }
+      } else if (ui.panning) {
+        ui.panX = ui.panning.origPanX + (ev.clientX - ui.panning.startX);
+        ui.panY = ui.panning.origPanY + (ev.clientY - ui.panning.startY);
+        applyTransform();
+      }
+    });
+    window.addEventListener("pointerup", async () => {
+      if (ui.marquee) {
+        const m = ui.marquee;
+        ui.marquee = null;
+        $("marqueeBox").classList.add("hidden");
+        const x1 = Math.min(m.startX, m.curX), x2 = Math.max(m.startX, m.curX);
+        const y1 = Math.min(m.startY, m.curY), y2 = Math.max(m.startY, m.curY);
+        if (x2 - x1 > 8 || y2 - y1 > 8) {
+          document.querySelectorAll(".node-card").forEach((el) => {
+            const r = el.getBoundingClientRect();
+            const overlaps = !(r.right < x1 || r.left > x2 || r.bottom < y1 || r.top > y2);
+            if (overlaps && el.dataset.nodeId) ui.multiSelected.add(el.dataset.nodeId);
+          });
+          updateMultiBar();
+          document.querySelectorAll(".node-card").forEach((c) => c.classList.toggle("multi-selected", ui.multiSelected.has(c.dataset.nodeId)));
+        }
+        return;
+      }
+      if (ui.dragging) {
+        const d = ui.dragging;
+        ui.dragging = null;
+        if (d.moved && Number.isFinite(d.curX)) {
+          await api("/api/acp/node/update", "POST", { node_id: d.id, x: d.curX, y: d.curY });
+        }
+      }
+      if (ui.panning) {
+        ui.panning = null;
+        $("viewport").classList.remove("panning");
+      }
+    });
+    $("viewport").addEventListener("wheel", (ev) => {
+      ev.preventDefault();
+      closePopover();
+      const factor = ev.deltaY < 0 ? 1.09 : 0.92;
+      const next = Math.max(0.2, Math.min(2.0, ui.zoom * factor));
+      const rect = $("viewport").getBoundingClientRect();
+      const mx = ev.clientX - rect.left, my = ev.clientY - rect.top;
+      ui.panX = mx - (mx - ui.panX) * (next / ui.zoom);
+      ui.panY = my - (my - ui.panY) * (next / ui.zoom);
+      ui.zoom = next;
+      applyTransform();
+    }, { passive: false });
+
+    // Topbar & Drawer bindings
+    $("btnWfMenu").onclick = () => openWorkflowPopover($("btnWfMenu"));
+    $("btnAddNode").onclick = () => openAddNodePopover($("btnAddNode"));
+    $("btnFoldMode").onclick = () => {
+      ui.foldGroups = !ui.foldGroups;
+      if (!ui.foldGroups) ui.activeGroupId = "";
+      updateFoldButton();
+      renderGraph();
+      fitView();
+    };
+    $("btnMultiGroupNew").onclick = groupSelectedIntoNewLead;
+    $("btnMultiMoveGroup").onclick = () => {
+      openGroupPickerPopover($("btnMultiMoveGroup"), "", ui.multiSelected, (gid) => moveSelectedToGroup(gid));
+    };
+    $("btnMultiClear").onclick = () => {
+      ui.multiSelected.clear();
+      updateMultiBar();
+      document.querySelectorAll(".node-card.multi-selected").forEach((c) => c.classList.remove("multi-selected"));
+    };
+    $("btnFit").onclick = fitView;
+    $("btnZoomIn").onclick = () => { ui.zoom = Math.min(2.0, ui.zoom * 1.15); applyTransform(); };
+    $("btnZoomOut").onclick = () => { ui.zoom = Math.max(0.2, ui.zoom * 0.87); applyTransform(); };
+    $("btnInspector").onclick = () => $("drawer").classList.toggle("hidden");
+    $("btnReload").onclick = async () => { await api("/api/acp/workflows/reload", "POST", {}); await fetchStateOnce(); toast("Workflows reloaded"); };
+    $("btnTheme").onclick = () => {
+      const cur = document.documentElement.getAttribute("data-theme") || "dark";
+      document.documentElement.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
+    };
+    document.querySelectorAll(".dtab").forEach((b) => {
+      b.onclick = () => {
+        closePopover();
+        ui.activeTab = b.dataset.tab;
+        if (ui.activeTab === "chat" && ui.selectedNodeId) loadNodeDetail(ui.selectedNodeId);
+        if (ui.activeTab === "models") loadLlmRunners();
+        if (ui.activeTab === "mcp") loadMcpServers();
+        renderDrawer();
+      };
+    });
+    $("runForm").onsubmit = async (ev) => {
+      ev.preventDefault();
+      const task = $("taskInput").value.trim() || "Run workflow";
+      const wid = ui.state?.active_workflow_id || "";
+      const res = await api("/api/acp/run", "POST", { task, workflow_id: wid, force_dispatch: true });
+      toast(res.ok ? `Started ${res.run_id || "run"}` : (res.error || "Run failed"));
+      if (res.ok) $("taskInput").value = "";
+      await fetchStateOnce();
+    };
+    $("btnStop").onclick = async () => {
+      const wid = ui.state?.active_workflow_id || "";
+      await api("/api/acp/stop", "POST", { workflow_id: wid });
+      toast("Stopped active run");
+      await fetchStateOnce();
+    };
+
+    (async () => {
+      applyTransform();
+      await fetchStateOnce();
+      renderDrawer();
+      pollLoop();
+    })();
+  </script>
+</body>
+</html>
