@@ -53,26 +53,66 @@ from .timers import _safe_timer_ts
 
 
 def atomic_write_bytes(path: str, data: bytes) -> None:
-    """Write bytes atomically via sibling `.tmp` file + `os.replace`."""
+    """Write bytes atomically via sibling `.tmp` file + `flush` + `os.fsync` + `os.replace`."""
     parent = os.path.dirname(os.path.abspath(path))
     if parent:
         os.makedirs(parent, exist_ok=True)
     tmp = f"{path}.tmp.{os.getpid()}.{threading.get_ident()}"
-    with open(tmp, "wb") as f:
-        f.write(data)
-    os.replace(tmp, path)
+    try:
+        with open(tmp, "wb") as f:
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, path)
+    except Exception:
+        try:
+            if os.path.exists(tmp):
+                os.remove(tmp)
+        except OSError:
+            pass
+        raise
 
 
 def atomic_write_text(path: str, text: str) -> None:
-    """Write UTF-8 text atomically via sibling `.tmp` file + `os.replace`."""
+    """Write UTF-8 text atomically via sibling `.tmp` file + `flush` + `os.fsync` + `os.replace`."""
     atomic_write_bytes(path, str(text or "").encode("utf-8"))
 
 
 def atomic_write_json(path: str, payload: Any) -> bytes:
-    """Serialize `payload` as UTF-8 JSON and atomically replace `path`."""
+    """Serialize `payload` as UTF-8 JSON and durably replace `path`."""
     raw = json.dumps(payload, ensure_ascii=False, indent=2).encode("utf-8")
     atomic_write_bytes(path, raw)
     return raw
+
+
+def _count_workflow_nodes_in_payload(data: Any) -> int:
+    if not isinstance(data, dict):
+        return 0
+    wfs = data.get("workflows")
+    if not isinstance(wfs, dict):
+        return 0
+    total = 0
+    for wf in wfs.values():
+        if isinstance(wf, dict) and isinstance(wf.get("nodes"), list):
+            total += sum(1 for n in wf["nodes"] if isinstance(n, dict))
+    return total
+
+
+def _inspect_workflows_file(path: str) -> tuple[bool, int, bytes]:
+    """Validate a persisted workflows JSON file; returns `(is_valid, total_nodes, raw_bytes)`."""
+    if not path or not os.path.isfile(path):
+        return False, 0, b""
+    try:
+        with open(path, "rb") as fh:
+            raw = fh.read()
+        if not raw.strip():
+            return False, 0, raw
+        data = json.loads(raw.decode("utf-8"))
+        if not isinstance(data, dict) or not isinstance(data.get("workflows"), dict):
+            return False, 0, raw
+        return True, _count_workflow_nodes_in_payload(data), raw
+    except Exception:
+        return False, 0, b""
 
 
 def reload_workflows_from_disk(manager: Any, force: bool = False) -> dict[str, Any]:
@@ -1079,6 +1119,28 @@ class AcpStorageMixin:
 
     def _load_workflows(self) -> None:
         max_msg_id = 0
+        wf_path = getattr(self, "_workflows_path", "")
+        if wf_path:
+            bak_path = f"{wf_path}.bak"
+            main_ok, main_nodes, _ = _inspect_workflows_file(wf_path)
+            if (not main_ok) or (main_nodes == 0):
+                bak_ok, bak_nodes, bak_bytes = _inspect_workflows_file(bak_path)
+                if bak_ok and bak_nodes > 0 and bak_bytes:
+                    try:
+                        if os.path.isfile(wf_path) and os.path.getsize(wf_path) > 0 and not main_ok:
+                            corrupt_dst = f"{wf_path}.corrupt.{int(time.time())}"
+                            try:
+                                os.replace(wf_path, corrupt_dst)
+                            except OSError:
+                                pass
+                        atomic_write_bytes(wf_path, bak_bytes)
+                        print(
+                            f"[HeyDaniACP] Auto-recovered {os.path.basename(wf_path)} from .bak "
+                            f"(nodes={bak_nodes}, prev_ok={main_ok}, prev_nodes={main_nodes})",
+                            flush=True,
+                        )
+                    except Exception as rec_exc:
+                        print(f"[HeyDaniACP] .bak recovery warn: {rec_exc}", flush=True)
         if os.path.isfile(self._workflows_path):
             try:
                 st = os.stat(self._workflows_path)
@@ -1561,22 +1623,36 @@ class AcpStorageMixin:
                 if str(cid).strip() and str(wid).strip() in self._workflows
             }
 
+            payload_obj = {
+                "active_workflow_id": self._active_workflow_id,
+                "client_workflows": saved_client_wfs,
+                "direct_tool_id": self._direct_tool_id,
+                "direct_model_id": self._direct_model_id,
+                "active_direct_session_id": self._active_direct_session_id,
+                "direct_sessions": saved_direct,
+                "recent_projects": self._recent_projects[:25],
+                "master_timeline": [dict(x) for x in self._master_timeline[-100:]],
+                "last_summary": self._last_summary,
+                "last_error": self._last_error,
+                "workflows": clean_wfs,
+            }
+            bak_path = f"{self._workflows_path}.bak"
+            # Rotate valid non-empty current file to `.bak` before replacing; NEVER overwrite `.bak` with 0-node/corrupt data
+            cur_ok, cur_nodes, cur_raw = _inspect_workflows_file(self._workflows_path)
+            if cur_ok and cur_nodes > 0 and cur_raw:
+                try:
+                    atomic_write_bytes(bak_path, cur_raw)
+                except Exception as bak_exc:
+                    print(f"[HeyDaniACP] save .bak warn: {bak_exc}", flush=True)
             payload_bytes = atomic_write_json(
                 self._workflows_path,
-                {
-                    "active_workflow_id": self._active_workflow_id,
-                    "client_workflows": saved_client_wfs,
-                    "direct_tool_id": self._direct_tool_id,
-                    "direct_model_id": self._direct_model_id,
-                    "active_direct_session_id": self._active_direct_session_id,
-                    "direct_sessions": saved_direct,
-                    "recent_projects": self._recent_projects[:25],
-                    "master_timeline": [dict(x) for x in self._master_timeline[-100:]],
-                    "last_summary": self._last_summary,
-                    "last_error": self._last_error,
-                    "workflows": clean_wfs,
-                },
+                payload_obj,
             )
+            if not os.path.isfile(bak_path) and _count_workflow_nodes_in_payload(payload_obj) > 0:
+                try:
+                    atomic_write_bytes(bak_path, payload_bytes)
+                except Exception:
+                    pass
             try:
                 st = os.stat(self._workflows_path)
                 self._workflows_file_sig = (

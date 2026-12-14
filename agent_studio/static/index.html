@@ -460,7 +460,7 @@
     <div class="brand">
       <span class="brand-dot"></span>
       <span>Hey Dani Agent Studio</span>
-      <span class="ver-pill" id="verPill">v1.1.45</span>
+      <span class="ver-pill" id="verPill">v1.1.46</span>
     </div>
     <div class="top-mid">
       <button type="button" class="glass-dd-btn" id="btnWfMenu" title="Switch workflow">
@@ -2203,7 +2203,7 @@
       if (!st || !st.ok) return;
       ui.state = st;
       if (Number.isFinite(Number(st.seq))) ui.seq = Number(st.seq);
-      $("verPill").textContent = "v" + (st.core_version || "1.1.45");
+      $("verPill").textContent = "v" + (st.core_version || "1.1.46");
       const wf = st.workflow || {};
       $("tokPill").textContent = `ctx ${fmtTok(wf.live_context_tokens)} · tot ${fmtTok(wf.total_tokens)}`;
       updateMaxLoopsButton(wf);

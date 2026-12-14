@@ -5222,19 +5222,64 @@ class HeyDaniACPManager(AcpStorageMixin, AcpTimersMixin, AcpRunnersMixin):
             r"(?:(?:\b0|\bno|\bzero|không\s+(?:có|còn|phát\s*hiện|gặp))\s+(?:mục\s+|ca\s+|item\s+|case\s+)?\[\s*(?:FAIL(?:ED)?|ERROR|BLOCKER|CRITICAL|NG|NOT\s*PASS)\s*\])",
             re.IGNORECASE,
         )
+        empty_fail_val_re = re.compile(
+            r"^(?:"
+            r"không\s+(?:có|còn|phát\s*hiện|gặp)(?:\s+(?:lỗi|mục|vấn\s*đề|bug|issue|fail(?:ed)?|cảnh\s*báo|nào)){0,3}"
+            r"|0\s*(?:lỗi|errors?|failures?|bugs?|issues?|mục)?"
+            r"|none|n/?a|nil|null|empty|trống|chưa\s*có\s*lỗi"
+            r")[\s.!]*$",
+            re.IGNORECASE,
+        )
+        fail_header_only_re = re.compile(
+            r"^(?:#{1,6}\s*)?(?:[-*•+]|\d+[.)])?\s*"
+            r"(?:(?:mục|danh\s*sách|các\s*lỗi|lỗi|section|items?)\s+)?"
+            r"\[\s*(?:FAIL(?:ED)?|ERROR|BLOCKER|CRITICAL|NG|NOT\s*PASS)\s*\]\s*[:\-–—]?\s*$",
+            re.IGNORECASE,
+        )
+        fail_section_boundary_re = re.compile(
+            r"^(?:#{1,6}\s+\S|[-*_]{3,}\s*$|===\s*\S|"
+            r"(?:[-*•+]|\d+[.)])?\s*(?:VERDICT|KẾT\s*LUẬN|REJECT_TARGETS|QA_LEARN|TOOLS_USED|FILES_CHANGED|SUMMARY|TESTS_RUN|SHOTS)\s*:|"
+            r"(?:#{1,6}\s*)?(?:[-*•+]|\d+[.)])?\s*\[\s*(?:PASS(?:ED)?|OK|WARN(?:ING)?|INFO|SUMMARY|NOTE)\s*\])",
+            re.IGNORECASE,
+        )
         fail_bullet_re = re.compile(
-            r"^(?:[-*•+]|\d+[.)])?\s*(?:FAIL(?:ED)?|BLOCKER|CRITICAL)\s*[:\-–—]\s*\S",
+            r"^(?:[-*•+]|\d+[.)])?\s*(?:FAIL(?:ED)?|BLOCKER|CRITICAL)\s*[:\-–—]\s*(\S.*)$",
             re.IGNORECASE,
         )
 
-        for raw_line in raw.splitlines():
-            line_clean = re.sub(r"[*`~]+", "", raw_line).strip()
+        cleaned_lines = [re.sub(r"[*`~]+", "", ln).strip() for ln in raw.splitlines()]
+        for idx, line_clean in enumerate(cleaned_lines):
             if not line_clean:
                 continue
-            if fail_tag_re.search(line_clean) and not fail_tag_negated_re.search(line_clean):
+            m_ft = fail_tag_re.search(line_clean)
+            if m_ft and not fail_tag_negated_re.search(line_clean):
+                if fail_header_only_re.match(line_clean):
+                    first_real_fail = ""
+                    for sub_line in cleaned_lines[idx + 1:]:
+                        if not sub_line:
+                            continue
+                        if fail_section_boundary_re.match(sub_line):
+                            break
+                        sub_val = re.sub(r"^(?:[-*•+]|\d+[.)])\s*", "", sub_line).strip()
+                        sub_val_unwrapped = sub_val.strip("()[] ").strip()
+                        if not sub_val_unwrapped or empty_fail_val_re.match(sub_val_unwrapped):
+                            continue
+                        first_real_fail = sub_line
+                        break
+                    if first_real_fail:
+                        return False, f"Cổng Zero-Mercy chặn duyệt do còn mục [FAIL] chưa xử lý: {first_real_fail[:140]}"
+                    continue
+                before_tag = re.sub(r"^(?:#{1,6}\s*)?(?:[-*•+]|\d+[.)])?\s*", "", line_clean[: m_ft.start()]).strip()
+                after_tag = line_clean[m_ft.end():].lstrip(" :-–—").strip().strip("()[] ").strip()
+                if (not before_tag) and after_tag and empty_fail_val_re.match(after_tag):
+                    continue
                 return False, f"Cổng Zero-Mercy chặn duyệt do còn mục [FAIL] chưa xử lý: {line_clean[:140]}"
-            if fail_bullet_re.search(line_clean):
-                return False, f"Cổng Zero-Mercy chặn duyệt do còn mục FAIL/BLOCKER chưa xử lý: {line_clean[:140]}"
+            m_fb = fail_bullet_re.search(line_clean)
+            if m_fb:
+                fb_val = str(m_fb.group(1) or "").strip().strip("()[] ").strip()
+                if not empty_fail_val_re.match(fb_val):
+                    return False, f"Cổng Zero-Mercy chặn duyệt do còn mục FAIL/BLOCKER chưa xử lý: {line_clean[:140]}"
+                continue
             is_negated = bool(negation_or_fixed_re.search(line_clean))
             for pat in hard_error_patterns:
                 if pat.search(line_clean) and not is_negated:
