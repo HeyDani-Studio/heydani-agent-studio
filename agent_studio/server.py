@@ -90,7 +90,7 @@ def create_app(
     app = FastAPI(
         title="Hey Dani Agent Studio",
         version=CORE_VERSION,
-        description="Local-first visual multi-agent DAG orchestrator (Fair-Code Core).",
+        description="Local-first visual multi-agent DAG orchestrator (Apache-2.0 Open-Source Core).",
         lifespan=_lifespan,
     )
     app.state.orchestrator = orch

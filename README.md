@@ -4,13 +4,13 @@
 [![Release](https://img.shields.io/github/v/release/HeyDani-Studio/heydani-agent-studio?color=fdba74)](https://github.com/HeyDani-Studio/heydani-agent-studio/releases)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-34d399)](./pyproject.toml)
 [![MCP 18 Tools](https://img.shields.io/badge/MCP-18%20tools%20(stdio%20%2B%20HTTP)-60a5fa)](#3-connect-claude-code-claude-desktop-or-cursor-built-in-mcp-server)
-[![License: Fair-Code](https://img.shields.io/badge/license-Fair--Code-c97028)](./LICENSE.md)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-c97028)](./LICENSE)
 
 **Local-first, visual multi-agent DAG orchestrator for AI coding CLIs, native LLM APIs, deterministic scripts, and two-way MCP.**
 
 Run `Claude Code`, `Codex`, `Gemini CLI`, `OpenCode`, `Antigravity ACP`, `Ollama`, `LM Studio`, and deterministic Python/shell scripts side-by-side in a visual node graph — with automatic QA review loops, smart model escalation, zero-token pre-flight gates, and automatic context compaction on QA pass.
 
-> Licensed under the **Hey Dani Sustainable Use License (Fair-Code)** — free for personal, academic, and internal business use. See [LICENSE.md](./LICENSE.md) and [COMMERCIAL_LICENSE.md](./COMMERCIAL_LICENSE.md).
+> Licensed under the **Apache License 2.0** (see [LICENSE](./LICENSE) and [NOTICE](./NOTICE)). The names **"Hey Dani"** and **"Hey Dani Agent Studio"** remain trademarks of Hey Dani under Apache-2.0 Section 6.
 
 ---
 
@@ -140,6 +140,23 @@ See [`examples/custom_hooks_example.py`](./examples/custom_hooks_example.py) for
 - [`agent_studio/`](./agent_studio) — Standalone CLI (`__main__.py`), FastAPI REST server (`server.py`), and zero-CDN interactive Web Studio UI (`static/index.html`).
 - [`examples/`](./examples) — Sample workflows and extension hook scripts.
 - [`tests/`](./tests) — Offline unit, integration, API, and Zero-PII verification test suite.
+
+---
+
+## Hey Dani Ecosystem (Open-Source Core vs. Hey Dani Pro / Team)
+
+**Hey Dani Agent Studio** is 100% open-source under **Apache-2.0** for local multi-agent orchestration on your workstation. If you want remote mobile control, team collaboration, or native OS automation on top of this engine, check out the full **Hey Dani** ecosystem at **[heydani.me](https://heydani.me)**:
+
+| Capability | Hey Dani Agent Studio (`Apache-2.0`) | Hey Dani Pro / Team ([heydani.me](https://heydani.me)) |
+|---|---|---|
+| Visual Multi-Agent DAG Engine (12 Node Types, Groups, Timers, Scripts) | Included | Included |
+| Built-in MCP Server (`stdio` + `/mcp`, 18 tools) & Native MCP Client | Included | Included |
+| Multi-CLI ACP (`Claude`, `Codex`, `Gemini`, `Antigravity`) + Ollama/APIs | Included | Included |
+| QA-Pass Auto-Compact & Flush, Auto-Escalate, Quota Auto-Fallback | Included | Included |
+| Native **iOS & Android Companion Apps** + 2-Way Voice Bridge | Extension hook | Included |
+| **MyTeam Zero-Knowledge E2EE 4G/5G Relay** & Leader-Pays-All RBAC | Extension hook | Included |
+| **4K 120fps Hardware Remote Desktop** & Virtual Display (`RemoteCore`) | — | Included |
+| **Zero-Flash Ghost UIA** & **630+ Ed25519-Signed Web/App Playbooks** | Extension hook | Included |
 
 ---
 
